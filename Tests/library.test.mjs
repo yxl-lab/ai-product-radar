@@ -62,3 +62,37 @@ test("capped history keeps annotated and manually added items", () => {
   assert.equal(run("id('a1000')"), undefined);
   assert.ok(run("id('manual') && id('keep')"));
 });
+
+test("social-only checks keep the global schedule and old library data intact", () => {
+  const run = library();
+  run(`refresh([story]);s.saved=['test'];s.week=['test'];s.notes.test='private';
+    s.lastCheck=1234;
+    feeds.push({id:'social-a',product:'cc',kind:'wechat',nameZH:'公众号 · 技术',nameEN:'WeChat · Tech'});
+    const social = {...story,id:"wx",sourceID:"social-a",url:"https://mp.weixin.qq.com/s/abc",title:"技术团队"};`);
+  assert.equal(run("receive([{id:'social-a',entries:[social]}],true)"), 1);
+  assert.equal(run("receive([{id:'social-a',entries:[social]}],true)"), 0);
+  assert.equal(run("s.lastCheck"), 1234);
+  assert.equal(run("s.notes.test"), "private");
+  assert.equal(run("s.saved[0]"), "test");
+  assert.equal(run("s.week[0]"), "test");
+  assert.equal(run("view.day='all';view.sourceID='social-a';rows().list.length"), 1);
+  assert.equal(run("s.paused=['social-a'];enabled().length"), 1);
+  assert.equal(run("feeds.pop();sourceName(id('wx'),0)"), "公众号 · 技术");
+  assert.ok(run("s.week=['wx'];markdown().includes('WeChat · Tech')"));
+});
+
+test("X API and RSS deliveries collapse into one post searchable under both subscriptions", () => {
+  const run = library();
+  run(`feeds.push({id:'social-r',product:'cc',kind:'xfeed',nameEN:'X RSS'},{id:'social-x',product:'cc',kind:'x',nameEN:'X'});
+    const fromRSS = {...story,id:'post',title:'Truncated...',sourceID:'social-r'};
+    const fromAPI = {...fromRSS,title:'Complete text',sourceID:'social-x'};
+    const sync = e=>receive([{id:e.sourceID,entries:[{...e}]}],true);`);
+  assert.equal(run("sync(fromRSS)"), 1);
+  assert.equal(run("sync(fromAPI)"), 0);
+  assert.equal(run("s.asRead=['post'];sync(fromRSS)"), 0);
+  assert.equal(run("id('post').title"), "Complete text");
+  assert.equal(run("s.cache.length"), 1);
+  assert.equal(run("unread(id('post'))"), false);
+  assert.equal(run("view.sourceID='social-r';rows().list.length"), 1);
+  assert.equal(run("view.sourceID='social-x';rows().list.length"), 1);
+});

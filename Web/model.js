@@ -19,6 +19,7 @@ const defaultState = () => ({
   sort: "top",
   cache: [],
   health: {},
+  xCursors: {},
   lastCheck: 0,
 });
 let s = defaultState(),
@@ -44,7 +45,7 @@ let view = {
 };
 const locale = (l) => (l ? "en-US" : "zh-CN");
 const id = (k) => s.cache.find((e) => e.id === k);
-const sourceFor = (e) => feeds.find((f) => f.id === e.sourceID);
+const sourceFor = (e) => feeds.find((f) => f.id === e.sourceID) || e.origin;
 const sourceName = (e, l = s.lang) =>
   e.manual ? (l ? "Manual link" : "手动录入") : sourceFor(e)?.[l ? "nameEN" : "nameZH"] || name(e.product, l);
 const enabled = () => feeds.filter((f) => !s.muted.includes(f.product) && !s.paused.includes(f.id));
@@ -89,6 +90,7 @@ function status() {
   post("status", {
     lang: s.lang,
     interval: s.interval,
+    lastCheck: s.lastCheck,
     count: items.length,
     sources: enabled().map((f) => f.id),
     headlines: items.slice(0, 3).map((e) => ({ title: name(e.product) + " · " + e.title, id: e.id })),
@@ -129,7 +131,7 @@ function validEntry(e) {
     Number.isFinite(Date.parse(e.published))
   );
 }
-function receive(results) {
+function receive(results, partial = false) {
   const now = Date.now(),
     map = new Map(s.cache.map((e) => [e.id, e]));
   let added = 0;
@@ -144,6 +146,21 @@ function receive(results) {
     if (r.error) continue;
     for (const e of r.entries.filter(validEntry)) {
       const old = map.get(e.id);
+      const feed = feeds.find((f) => f.id === e.sourceID);
+      if (feed?.kind) {
+        e.origin = { kind: feed.kind, nameZH: feed.nameZH, nameEN: feed.nameEN };
+        if (old) {
+          // One post may arrive by API and by RSS. Preserve both subscriptions
+          // without switching between two renderings on every refresh.
+          const sources = new Set([old.sourceID, ...(old.alsoFrom || []), e.sourceID]);
+          if (old.sourceID !== e.sourceID && feeds.some((f) => f.id === old.sourceID) &&
+              (old.origin?.kind === "x" || feed.kind !== "x")) {
+            old.alsoFrom = [...sources].filter((k) => k !== old.sourceID);
+            continue;
+          }
+          e.alsoFrom = [...sources].filter((k) => k !== e.sourceID);
+        }
+      }
       if (!old) added++;
       else if (e.title !== old.title || e.summary !== old.summary) {
         delete s.translations[e.id];
@@ -158,7 +175,7 @@ function receive(results) {
   const retained = new Set(s.cache.map((e) => e.id));
   s.asRead = s.asRead.filter((k) => retained.has(k));
   for (let k of Object.keys(s.translations)) if (!retained.has(k)) delete s.translations[k];
-  s.lastCheck = now;
+  if (!partial) s.lastCheck = now;
   return added;
 }
 function originalLanguage(e) {
@@ -267,6 +284,7 @@ function importance(e) {
 }
 function rows() {
   let data = view.page === "saved" ? s.cache.filter((e) => s.saved.includes(e.id)) : allFollowed();
+  if (view.sourceID) data = data.filter((e) => comesFrom(e, view.sourceID));
   if (view.area) data = data.filter((e) => [view.area, "both"].includes(e.segment));
   if (view.product) data = data.filter((e) => e.product === view.product);
   if (view.filter) data = data.filter((e) => e.lens === view.filter);
@@ -306,4 +324,37 @@ function rows() {
     return { list: top.concat(data.filter((e) => !top.includes(e))), priority: top.length };
   }
   return { list: data, priority: 0 };
+}
+
+// Only public presets and non-sensitive display data arrive from macOS.
+let xConnected = false, wechatPresets = [], xPresets = [];
+const comesFrom = (e, sourceID) => e.sourceID === sourceID || !!e.alsoFrom?.includes(sourceID);
+
+function socialError(code) {
+  const messages = {
+    duplicate: ["该产品已订阅此来源", "This product already follows that source"],
+    invalid: ["订阅信息无效", "Invalid subscription"],
+    label: ["请输入简短的名称，不要包含链接", "Use a short label without a URL"],
+    feed_url: ["请使用 HTTPS 或本机回环 HTTP 订阅地址", "Use HTTPS or loopback HTTP for the feed"],
+    x_handle: ["X 用户名无效", "Invalid X username"],
+    x_token: ["请设置或更新 X 令牌", "Set up or replace your X token"],
+    x_credits: ["请检查 X API 余额和消费上限", "Check X API credits and spending limits"],
+    x_forbidden: ["X 未授权访问此账号", "X denied access to this account"],
+    x_not_found: ["未找到 X 账号", "X account not found"],
+    x_rate_limit: ["X 已限流，稍后自动重试", "X rate limit reached. Will retry on a later check."],
+    unreadable: ["无法解析订阅，请检查地址或授权", "Cannot parse the feed. Check the URL or access."],
+    no_posts: ["请确认条目含对应平台的原文链接和日期", "Check that posts link to the selected platform and include dates"],
+    network: ["网络连接失败", "Network unavailable"],
+    timeout: ["请求超时", "Request timed out"],
+    too_large: ["响应过大", "Response too large"],
+    redirect_blocked: ["无法跟随跳转，请使用最终订阅地址", "Redirect blocked. Use the final feed URL."],
+    cancelled: ["已取消", "Cancelled"],
+    missing_url: ["未找到地址，请移除后重新订阅", "Feed URL missing. Remove and re-add this feed."],
+    keychain: ["无法访问钥匙串，请检查授权", "Cannot access Keychain. Check permissions."],
+    storage: ["无法读写订阅设置", "Could not read or save subscriptions"],
+    busy: ["正在同步，请稍后再试", "Sync in progress. Please try again shortly."],
+    empty: ["请先启用社交订阅", "Enable a social subscription first"],
+  };
+  if (Object.hasOwn(messages, code)) return messages[code][s.lang];
+  return /^http_\d+$/.test(code) ? "HTTP " + code.slice(5) : ui("请稍后再试", "Please try again later");
 }

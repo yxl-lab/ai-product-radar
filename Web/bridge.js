@@ -64,6 +64,15 @@ function restoreState(raw, lang) {
 }
 function smoke(stage) {
   if (!preview) return;
+  if (stage.startsWith("social-")) {
+    s.lang = stage.endsWith("zh") ? 0 : 1;
+    jump("sources");
+    view.tab = "social";
+    render();
+    if (!document.querySelector(".social-row")) return post("failed", { message: "Missing social accounts" });
+    setTimeout(() => post("snapshot", { lang: stage }), 400);
+    return;
+  }
   if (s.cache.length < 1 || !health().ok || !document.querySelector(".event")) {
     post("failed", { message: "No live records" });
     return;
@@ -88,10 +97,46 @@ window.relayReceive = (type, payload) => {
       preview = raw.preview === "1";
       canTranslate = raw.translation === "1";
       feeds = JSON.parse(raw.sources);
+      const presets = JSON.parse(raw.presets || "[]");
+      wechatPresets = presets.filter((p) => p.kind === "wechat");
+      xPresets = presets.filter((p) => p.kind === "xfeed");
+      xConnected = raw.xConnected === "1";
       restoreState(raw.library, raw.lang === "en" ? 1 : 0);
       document.documentElement.classList.toggle("capture", preview);
       render();
+      if (raw.socialError) notify(socialError(raw.socialError));
       if (s.interval > 0 && Date.now() - s.lastCheck >= s.interval * 60000) requestRefresh();
+      return;
+    }
+    case "social": {
+      const reply = JSON.parse(payload);
+      if (!reply.error) {
+        const prev = feeds;
+        feeds = reply.feeds;
+        xConnected = reply.xConnected;
+        if (reply.action === "add") {
+          const account = feeds.find((f) => f.id === reply.id);
+          if (account) s.muted = s.muted.filter((p) => p !== account.product);
+        } else if (reply.action === "remove") {
+          s.paused = s.paused.filter((k) => k !== reply.id);
+          delete s.health[reply.id];
+          delete s.xCursors[reply.id];
+          if (view.sourceID === reply.id) view.sourceID = "";
+          for (const e of s.cache) {
+            if (e.sourceID === reply.id && !e.origin) {
+              const f = prev.find((f) => f.id === e.sourceID);
+              if (f) e.origin = { kind: f.kind, nameZH: f.nameZH, nameEN: f.nameEN };
+            }
+            if (e.alsoFrom) e.alsoFrom = e.alsoFrom.filter((k) => k !== reply.id);
+          }
+        }
+        write();
+      }
+      socialReply(reply.action, reply.error);
+      if (!reply.error && reply.action === "add") {
+        status();
+        post("socialRefresh", { id: reply.id });
+      }
       return;
     }
     case "busy":
@@ -102,7 +147,10 @@ window.relayReceive = (type, payload) => {
       const editing = document.activeElement,
         position = editing?.selectionStart;
       busy = false;
-      const added = receive(JSON.parse(payload));
+      const batch = JSON.parse(payload);
+      const added = receive(Array.isArray(batch) ? batch : batch.items, batch.partial);
+      // Commit the API cursor in the same atomic save as its posts.
+      Object.assign(s.xCursors, batch.cursors || {});
       write();
       render("all");
       if (editing?.id === "query" || editing?.id === "notes") {
@@ -117,7 +165,7 @@ window.relayReceive = (type, payload) => {
       return;
     }
     case "nextScreenshot":
-      smoke("en");
+      smoke(payload || "en");
       return;
     case "empty":
       notify(ui("请先启用一个信源", "Enable at least one source"));
@@ -151,6 +199,11 @@ window.relayReceive = (type, payload) => {
   if (type === "event") {
     jump();
     move(payload);
+  }
+  if (type === "openSocial") {
+    jump("sources");
+    view.tab = "social";
+    render();
   }
   if (type === "settings") modal("preferences");
   if (type === "add") modal("add");

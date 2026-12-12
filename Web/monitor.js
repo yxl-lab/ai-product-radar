@@ -39,7 +39,7 @@ function sidebar() {
      ),
    )
    .join("")}
- <h4>${ui("关注的产品", "Watchlist")}${iconBtn("page:sources", "plus", ui("管理关注", "Manage watchlist"))}</h4>
+ <h4>${ui("关注的产品", "Watchlist")}${iconBtn("products", "plus", ui("管理关注", "Manage watchlist"))}</h4>
  ${Object.keys(products)
    .filter((p) => !s.muted.includes(p))
    .map((p) =>
@@ -57,6 +57,7 @@ function sidebar() {
 }
 function sources() {
   let body;
+  if (view.tab === "social") body = socialPage();
   if (view.tab === "products")
     body = `<p class="hint">${ui("选择想要自动检查的产品。取消关注会隐藏收件箱中的对应事件，保留收藏与周报。", "Choose which products to check for updates. Unfollowing leaves your saved items and brief intact.")}</p>
  ${Object.keys(products)
@@ -74,7 +75,7 @@ function sources() {
    })
    .join("")}`;
   if (view.tab === "teams")
-    body = `<p class="hint">${ui("职务按原文发表时记录。点选可列为关注候选，暂未接入社交账号。", "Roles reflect the cited publication. Shortlist public contributors locally. Social accounts are not connected.")}</p>
+    body = `<p class="hint">${ui("职务以发表时为准。列为候选仅在本机保存，订阅账号可在「社交订阅」中管理。", "Roles reflect the cited publication. Shortlists are local. Manage account subscriptions in Social feeds.")}</p>
  ${s.authors
    .map((key, i) => {
      const p = key.split("|")[0];
@@ -82,22 +83,13 @@ function sources() {
    })
    .join("")}
  ${candidates.map(([p, n, z, en, href], i) => `<div class="sourceLine">${logo(p)}<div class="fill"><b>${n}</b><small>${name(p)} · ${ui(z, en)}</small></div>${url(href, ui("身份出处", "Byline"))}${btn("person:" + i, s.people.includes(i) ? "check" : "plus", s.people.includes(i) ? ui("已选", "Listed") : ui("列为候选", "Shortlist"), s.people.includes(i) ? "tinted" : "")}</div>`).join("")}
- <h3 class="listtitle">${ui("X 官方账号 · 未连接", "Official X accounts · Disconnected")}</h3>
- ${[
-   ["codex", "OpenAIDevs"],
-   ["bot", "grok"],
-   ["qo", "qoder_ai_ide"],
-   ["trae", "Trae_ai"],
- ]
-   .map(
-     ([p, n]) =>
-       `<div class="sourceLine">${logo(p)}<div class="fill"><b>${name(p)}</b><small>${ui("未启用 API · 无帖文数据", "API disabled · No posts collected")}</small></div>${url("https://x.com/" + n, "@" + n)}</div>`,
-   )
-   .join("")}`;
+ ${xSuggestions()}`;
 
   if (view.tab === "feeds") body = coverage();
-  return `<div class="scroll full"><div class="page"><h1>${ui("信源与团队", "Sources & teams")}</h1>
+  return `<div class="scroll full"><div class="page"><div class="row spread"><h1>${ui("信源与团队", "Sources & teams")}</h1>
+ ${btn("socialAdd:wechat", "plus", ui("添加订阅", "Add subscription"), "primary")}</div>
  <div class="tabs big">${[
+   ["social", ui("社交订阅", "Social feeds")],
    ["products", ui("关注产品", "Products")],
    ["teams", ui("团队与 X", "Teams & X")],
    ["feeds", ui("接入情况", "Coverage")],

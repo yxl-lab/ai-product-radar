@@ -188,3 +188,241 @@ h2,
     animation: none;
   }
 }
+
+/* Social subscriptions */
+.social-tools {
+  margin: 24px 0 6px;
+  min-height: 34px;
+  flex-wrap: wrap;
+}
+.social-tools h2 {
+  margin: 0;
+  letter-spacing: 0;
+}
+.social-tools h2,
+.social-cards h3 {
+  font-size: 16px;
+}
+.social-tools .row {
+  gap: 16px;
+}
+.social-accounts:not(:empty) {
+  margin: 14px 0 20px;
+}
+.social-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.social-row .row {
+  gap: 6px;
+}
+.social-row .btn {
+  min-width: 68px;
+}
+.social-row .iconbtn:last-child:hover {
+  color: var(--o);
+  background: var(--os);
+}
+.social-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 20px;
+}
+.social-cards section {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.social-cards h3,
+.social-cards section > div:not(.social-presets),
+#socialPresets > div,
+.social-match {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.social-cards h3 .i,
+.social-cards strong {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 7px;
+  background: var(--soft);
+  color: var(--accent);
+}
+.social-cards strong {
+  padding: 0;
+  line-height: 28px;
+  text-align: center;
+  color: var(--paper);
+  background: var(--text);
+}
+.social-cards p {
+  color: var(--sub);
+  font-size: 13px;
+  margin-bottom: 6px;
+  line-height: 1.55;
+  min-height: 3.1em;
+}
+.social-presets {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+  margin-top: 7px;
+}
+.social-cards .social-presets .meta {
+  font-size: 12px;
+  min-height: 0;
+  margin: 0 0 5px;
+}
+.social-presets button {
+  display: flex;
+  align-items: center;
+  width: calc(100% + 14px);
+  margin: 0 -7px;
+  padding: 10px 7px;
+  gap: 9px;
+  color: var(--sub);
+  border-radius: 7px;
+}
+.social-presets b {
+  margin-right: auto;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--text);
+}
+.social-presets button:hover {
+  background: var(--selection);
+  color: var(--accent);
+}
+.social-presets .logo {
+  font-size: 19px;
+}
+.social-presets .i {
+  color: var(--accent);
+}
+.social-presets .following .i {
+  background: var(--soft);
+  border-radius: 50%;
+  padding: 2px;
+}
+.social-presets .following .i svg {
+  stroke-width: 2.5;
+}
+.social-cards .plain {
+  margin-left: auto;
+}
+#modal:has(#socialForm) {
+  width: min(502px, 95vw);
+}
+#socialForm {
+  display: grid;
+  gap: 15px;
+}
+#socialForm .segment button {
+  flex: 1;
+  font-size: 13px;
+  padding: 6px;
+}
+#socialForm .segment button[aria-pressed="false"] {
+  color: color-mix(in srgb, var(--sub) 85%, var(--text));
+}
+#socialForm label {
+  display: block;
+  font-size: 13px;
+  font-weight: 520;
+}
+#socialForm .social-match {
+  display: flex;
+  gap: 6px;
+  cursor: pointer;
+}
+#socialForm input[type="checkbox"] {
+  margin: 0;
+  accent-color: var(--accent);
+}
+#socialForm input:not([type="checkbox"]),
+#socialForm select {
+  display: block;
+  margin: 6px 0;
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background-color: var(--paper);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  padding: 0 9px;
+}
+#socialForm input[type="url"] {
+  font-size: 13px;
+}
+.social-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 12px;
+  margin-bottom: -6px;
+}
+#socialPresets > div {
+  margin-top: 6px;
+  gap: 5px;
+}
+#socialPresets .btn {
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 27px;
+}
+#socialPresets .btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--soft);
+  border-color: var(--tealborder);
+}
+#tokenControl {
+  font-size: 13px;
+  margin: 12px 0 8px;
+  color: var(--sub);
+}
+#socialMessage {
+  font-size: 13px;
+}
+#socialMessage:empty {
+  display: none;
+}
+.social-tools button:disabled,
+#modal button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+#modal:has(#socialTitle) .hint {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 730px) {
+  .social-cards {
+    grid-template-columns: 1fr;
+  }
+  .sourceLine.social-row {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+  }
+  .social-row .row {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 440px) {
+  .social-fields {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .tabs.big {
+    flex-wrap: wrap;
+  }
+}

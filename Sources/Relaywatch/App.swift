@@ -58,6 +58,14 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
   private var saveTask: DispatchWorkItem?
   private var translator: NSView?
   private let preview = CommandLine.arguments.contains("--smoke-test")
+  private lazy var social = SocialStore(
+    location: preview ? nil : stateFile.deletingLastPathComponent().appendingPathComponent("social.json"),
+    secrets: SocialKeychain())
+  private var cursors: [String: XCursor] = [:]
+  private var pendingSocial = Set<String>()
+  private var catalog: [SourceDisplay] {
+    Collector.sources.map { SourceDisplay($0) } + social.accounts.map { SourceDisplay($0.source, $0) }
+  }
   private var webRoot: URL {
     let bundled = Bundle.main.resourceURL?.appendingPathComponent("Web")
     if let bundled,
@@ -115,6 +123,13 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
         Task { @MainActor in self?.checkIfDue() }
       }
     }
+    if preview {
+      // The smoke run uses opt-in public presets in memory, never a user's library or keys.
+      for p in SocialPreset.all where ["openai-devs", "bytedance", "claude", "alitech"].contains(p.id) {
+        do { try social.add(product: p.product, kind: p.kind, label: p.label, url: p.url, match: true) }
+        catch { failSmoke("Invalid social preset") }
+      }
+    }
     web.loadFileURL(webRoot.appendingPathComponent("index.html"), allowingReadAccessTo: webRoot)
   }
 
@@ -156,6 +171,9 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     let file = add(tr("文件", "File"))
     file.addItem(
       withTitle: tr("现在检查", "Refresh now"), action: #selector(refresh), keyEquivalent: "r"
+    ).target = self
+    file.addItem(
+      withTitle: tr("社交订阅…", "Social feeds…"), action: #selector(openSocial), keyEquivalent: "j"
     ).target = self
     file.addItem(
       withTitle: tr("录入链接…", "Add link…"), action: #selector(addLink), keyEquivalent: "n"
@@ -231,6 +249,10 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     openWindow()
     send("brief")
   }
+  @objc private func openSocial() {
+    openWindow()
+    send("openSocial")
+  }
   @objc private func addLink() {
     openWindow()
     send("add")
@@ -255,19 +277,81 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
       return
     }
     lastAttempt = Date()
+    check(currentSources, partial: false)
+  }
+
+  private func check(_ ids: [String], partial: Bool) {
+    guard !ids.isEmpty else { return }
     running = true
     statusMenu()
     send("busy")
-    let ids = currentSources
+    let registry = social
+    let progress = cursors
     Task {
-      let results = await Collector.refresh(ids: ids)
+      async let builtIn = Collector.refresh(ids: ids)
+      var batch = await registry.refresh(ids: ids, cursors: progress)
+      batch.partial = partial
+      let remaining = Set(self.social.accounts.map(\.id))
+      batch.items = await builtIn + batch.items.filter { remaining.contains($0.id) }
+      batch.cursors = batch.cursors.filter { remaining.contains($0.key) }
+      self.cursors.merge(batch.cursors) { _, new in new }
       self.running = false
       self.statusMenu()
       if self.preview {
-        for r in results { print("source", r.id, r.entries.count, r.error ?? "ok") }
+        for r in batch.items { print("source", r.id, r.entries.count, r.error ?? "ok") }
+        let successes = Set(batch.items.filter { $0.error == nil && !$0.entries.isEmpty }.map(\.id))
+        for kind in ["wechat", "xfeed"] {
+          guard self.social.accounts.contains(where: { $0.kind == kind && successes.contains($0.id) })
+          else { self.failSmoke("No valid " + kind + " matches") }
+        }
       }
-      self.send("results", self.json(results))
+      self.send("results", self.json(batch))
+      if !self.pendingSocial.isEmpty {
+        let next = self.currentSources.filter { self.pendingSocial.contains($0) }
+        self.pendingSocial.removeAll()
+        self.check(next, partial: true)
+      }
     }
+  }
+
+  private func reply(_ action: String, id: String = "", error: String = "") {
+    send("social", json(SocialReply(action: action, error: error, id: id,
+                                    feeds: catalog, xConnected: social.connected)))
+  }
+
+  private func configureSocial(_ action: String, _ fields: [String: Any]) {
+    guard !preview else { return }
+    let id = fields["id"] as? String ?? ""
+    do {
+      switch action {
+      case "add":
+        let added = try social.add(product: fields["product"] as? String ?? "",
+          kind: fields["kind"] as? String ?? "", label: fields["label"] as? String ?? "",
+          handle: fields["handle"] as? String ?? "", url: fields["url"] as? String ?? "",
+          match: fields["match"] as? Bool ?? false)
+        reply(action, id: added.id)
+      case "remove":
+        try social.remove(id: id)
+        cursors[id] = nil
+        pendingSocial.remove(id)
+        currentSources.removeAll { $0 == id }
+        reply(action, id: id)
+      case "token":
+        TokenPanel.present(on: window, connected: social.connected, chinese: chinese) { [weak self] result in
+          guard let self else { return }
+          do {
+            try self.social.setBearer(result.get())
+            self.reply(action)
+          } catch { self.reply(action, error: (error as? SocialError)?.code ?? "keychain") }
+        }
+      case "refresh":
+        let ids = currentSources.filter { $0.hasPrefix("social-") && (id.isEmpty || $0 == id) }
+        guard !ids.isEmpty else { throw SocialError("empty") }
+        if running { pendingSocial.formUnion(ids) }
+        else { check(ids, partial: true) }
+      default: break
+      }
+    } catch { reply(action, error: (error as? SocialError)?.code ?? "storage") }
   }
 
   private func json<T: Encodable>(_ value: T) -> String {
@@ -308,17 +392,24 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     case "ready":
       ready = true
       let state = preview ? nil : try? String(contentsOf: stateFile, encoding: .utf8)
+      if let state, let progress = try? JSONDecoder().decode(LibraryProgress.self, from: Data(state.utf8)) {
+        cursors = progress.xCursors ?? [:]
+      }
       var translation = "0"
       if #available(macOS 15.0, *) { translation = "1" }
       send(
         "boot",
         json([
-          "library": state ?? "{}", "sources": json(Collector.sources),
+          "library": state ?? "{}", "sources": json(catalog),
+          "presets": json(SocialPreset.all), "xConnected": social.connected ? "1" : "0",
+          "socialError": social.unreadable ? "storage" : "",
           "lang": chinese ? "zh" : "en", "preview": preview ? "1" : "0", "translation": translation,
         ]))
     case "status":
-      currentSources = (dict["sources"] as? [String] ?? []).filter { id in
-        Collector.sources.contains { $0.id == id }
+      let allowed = Set(catalog.map(\.id))
+      currentSources = (dict["sources"] as? [String] ?? []).filter { allowed.contains($0) }
+      if lastAttempt == Date.distantPast, let stamp = dict["lastCheck"] as? Double, stamp > 0 {
+        lastAttempt = min(Date(), Date(timeIntervalSince1970: stamp / 1000))
       }
       let requested = dict["interval"] as? Int ?? 120
       interval = [0, 60, 120, 360, 720, 1440].contains(requested) ? requested : 120
@@ -338,6 +429,8 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
       let task = DispatchWorkItem { [weak self] in self?.flush() }
       saveTask = task
       DispatchQueue.main.asyncAfter(deadline: .now() + 0.22, execute: task)
+    case "socialAdd", "socialRemove", "socialToken", "socialRefresh":
+      configureSocial(String(name.dropFirst(6)).lowercased(), dict)
     case "refresh": refresh()
     case "translate":
       guard #available(macOS 15.0, *), translator == nil,
@@ -405,16 +498,18 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     let folder = URL(
       fileURLWithPath: ProcessInfo.processInfo.environment["RELAYWATCH_SCREENSHOTS"]
         ?? ".build/screens")
-    guard lang == "zh" || lang == "en" else { failSmoke("Invalid screenshot name") }
+    let stages = ["zh", "en", "social-zh", "social-en"]
+    guard let index = stages.firstIndex(of: lang) else { failSmoke("Invalid screenshot name") }
     web.takeSnapshot(with: nil) { [self] image, error in
       do {
         guard let tiff = image?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
           let png = rep.representation(using: .png, properties: [:])
         else { failSmoke(error?.localizedDescription ?? "No screenshot") }
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try png.write(to: folder.appendingPathComponent("app-\(lang).png"))
-        if lang == "zh" {
-          send("nextScreenshot")
+        let file = lang.hasPrefix("social-") ? lang : "app-" + lang
+        try png.write(to: folder.appendingPathComponent(file + ".png"))
+        if index + 1 < stages.count {
+          send("nextScreenshot", stages[index + 1])
         } else {
           print("Relaywatch native smoke passed")
           exit(0)

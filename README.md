@@ -1,36 +1,60 @@
 # Relaywatch · 观澜
 
-A local-first macOS inbox for product managers tracking AI coding and productivity tools. Read public updates in one place, follow relevant bylines and turn selected stories into a weekly brief.
+Follow AI coding and productivity tools in one macOS inbox. Compare release notes with posts from product and engineering teams, then turn selected updates into a weekly brief in English, Chinese or both.
 
-[Website](https://yxl-lab.github.io/Relaywatch/) · [Download for Mac](https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg) · [中文说明](README.zh-CN.md) · [Release notes](releases/v0.1.0.md)
+[Website](https://yxl-lab.github.io/Relaywatch/?lang=en) · [Download for Mac](https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg) · [中文说明](README.zh-CN.md) · [Release notes](releases/v0.2.0.md)
+
+**New in 0.2.0** — Subscribe to public X accounts and WeChat official accounts. Choose from 7 X RSS and 5 WeChat presets alongside the original 23 subscriptions. Social feeds are optional and start checking only after you add them.
+
+![Social feeds in Relaywatch for Mac](docs/assets/social-en.png)
+
+## Install or upgrade
+
+The download requires **Apple silicon and macOS 14 or later**. If upgrading, quit the previous version with ⌘Q before replacing it. Closing its window leaves it running in the menu bar.
+
+1. Download the DMG and matching `.sha256` file from [Releases](https://github.com/yxl-lab/Relaywatch/releases/latest).
+2. In the download folder run `shasum -a 256 -c Relaywatch-macOS-arm64.dmg.sha256`. After it reports `OK`, open the image and drag Relaywatch into Applications.
+3. The app is ad-hoc signed, without a Developer ID signature or Apple notarization. macOS may block first launch. Review [Apple’s guidance](https://support.apple.com/en-us/102445) if you trust the source, or build from source below.
+
+## Add your first social feed
+
+Press **⌘J** or open **Sources & teams → Social feeds**, then click **Add subscription**. For a quick start, choose **X RSS**, select **@OpenAIDevs**, check that the product is **Codex** and click **Add and check**. Select the item count beside a subscription to read its posts.
+
+| Option | What you need |
+| --- | --- |
+| WeChat or X RSS presets | Pick a public feed from [Wechat2RSS](https://wechat2rss.xlab.app/list/) or [XGo via BestBlogs](https://github.com/ginobefun/BestBlogs/blob/main/BestBlogs_RSS_Twitters.opml). No API key is needed. These third-party services can lag or miss posts. Some publishers are independent media. Verify reports against the original announcement. |
+| Custom WeChat or X RSS | Give the subscription a label and paste an RSS or Atom feed URL you have permission to use. Use HTTPS or local HTTP on `localhost`, `127.0.0.1` or `[::1]`. Use the final URL because redirects are blocked. Items must link directly to articles on `mp.weixin.qq.com` or posts on `x.com` or `twitter.com`. Use ⌘N for a single link. |
+| Official X API | Choose **X API → Set up token** and supply your own X API bearer token. Enter a public @username. [X charges for reads](https://docs.x.com/x-api/getting-started/pricing). Check your credits and spending limit before adding the account. |
+
+Presets enable **Match product mentions only**. Clear it before adding to include posts that omit the product name. Filtering checks titles and excerpts locally, after any API reads.
+
+Relaywatch checks every two hours while running. Change the interval in preferences or refresh one subscription on demand. RSS and Atom feeds return up to 20 matches per check. The [X API client](Sources/RelayCore/XClient.swift) excludes replies and reposts and reads up to 10 posts initially, then up to 20 per check. It resumes longer batches on later checks.
+
+- **Zero matches** can mean the filter found no mentions or the X account has no new posts.
+- **Failed check** keeps earlier entries available. Check the feed URL, Keychain access or X credits. After an X rate limit, wait for the reset before trying again.
+- **Pause** stops checks. Removing a subscription retains collected posts and notes under the usual history limits.
+
+## Read and share
 
 ![Relaywatch inbox on macOS](docs/assets/app-en.png)
 
-## Get started
+- Search with ⌘K, refresh with ⌘R, or filter by product, date and type of update. Follow bylines to prioritize their posts. Open original links to verify details. Classification and suggested checks use local rules.
+- Save items or add them to a weekly draft. Weekly picks suggest up to five products from the last seven days. Export Markdown without private notes. Set interface, reading and export languages separately. On-demand title and excerpt translation requires macOS 15+ and system language packs.
 
-1. Download the disk image and the matching checksum from [Releases](https://github.com/yxl-lab/Relaywatch/releases/latest). This build targets **Apple silicon and macOS 14 or later**.
-2. In the download directory run `shasum -a 256 -c Relaywatch-macOS-arm64.dmg.sha256`. Open the verified image and drag Relaywatch into Applications.
-3. The app is ad-hoc signed and has no Apple Developer ID signature or notarization. macOS may block the first launch. Review [Apple’s guidance](https://support.apple.com/en-us/102445) if you trust the source, or build the app yourself.
+The [built-in sources](Sources/RelayCore/Collector.swift) cover 15 products and platforms via 21 public URLs. They include Codex, Claude Code, Claude Cowork, Claude Platform, Grok Bot, Grok Build, Bolt.new, QwenWork, Qoder, Qwen Code, DingTalk Wukong, Doubao Work, TRAE, GitHub Copilot and Gemini for Workspace. Wukong tracks changelog revisions. Doubao Work uses the company newsroom.
 
-## A reading routine
+## Data on your Mac
 
-- **Set the watchlist.** Sources & teams shows the 15 products and platforms, individual subscriptions, last successful checks and failures. The default interval is two hours while the app runs. Close the window to keep the menu bar available. Quit to stop all checks.
-- **Scan the inbox.** Filter by date, product, sector or type of update. Use ⌘K to search, ⌘R to refresh, and ⌘N to record an HTTPS link. Select a byline to find related updates from the same product. Following a byline raises its priority within the subscribed feeds.
-- **Check the evidence.** Open the publisher's link to verify availability. Classification, sorting and test ideas use local rules. The bilingual casebook contains separately curated historical examples.
-- **Write a brief.** Save items for yourself or add them to a weekly draft. Weekly picks suggest up to five different products from the last seven days. Review the draft and export Markdown in English, Chinese or both. Private notes are excluded.
-- **Choose a language.** Change interface, reading and export languages independently. macOS 15+ offers on-demand title and excerpt translation through the system Translation framework, subject to language packs. Untranslated items retain the publisher’s language.
+Relaywatch contacts publishers, selected feed providers and the X API directly as configured. No Relaywatch account or telemetry is involved. Stable IDs merge repeated deliveries within each product.
 
-## Coverage and privacy
+- macOS Keychain stores custom feed URLs and the X bearer token.
+- In `~/Library/Application Support/Relaywatch/`, `social.json` holds subscription settings and `library.json` holds posts, sync cursors, notes, translations and preferences. The library keeps the latest 1,000 entries plus saved, annotated, weekly and manually added items.
 
-23 subscriptions use 21 distinct URLs. The [source registry](Sources/RelayCore/Collector.swift) covers Codex, Claude Code, Claude Cowork, Claude Platform, Grok Bot, Grok Build, Bolt.new, QwenWork, Qoder, Qwen Code, DingTalk Wukong, Doubao Work, TRAE, GitHub Copilot and Gemini for Workspace.
-
-The app checks publisher RSS, Atom, Markdown and selected web pages. It keeps up to 20 matches per source per check, using stable IDs to merge repeat deliveries. A failed request leaves previous entries available. Wukong tracks the changelog page revision. Doubao Work uses the company newsroom. X and WeChat articles can be recorded manually. No social login or automated social feed is included.
-
-Public updates are retrieved directly from publishers. Opening an article uses your default browser. Relaywatch has no analytics service, cloud account or API key. A local JSON library in `~/Library/Application Support/Relaywatch/library.json` keeps preferences, notes, translations and a rolling history of 1,000 records plus pinned, annotated and manual items. Protect this file like any other personal document. Quit before making a backup.
+Quit before backing up. Keep private feeds, tokens and local files out of public issues.
 
 ## Build and test
 
-Use a Mac with the Swift 6.1 toolchain and macOS 15 SDK or newer. The app uses AppKit, WebKit, Foundation, SwiftUI and Translation. No third-party runtime, Node server or package installation is required. Node.js 20+ is only needed for the JavaScript tests.
+Use a Mac with Swift 6.1 and the macOS 15 SDK or newer. Node.js 20+ is needed only for JavaScript tests.
 
 ```sh
 git clone https://github.com/yxl-lab/Relaywatch.git
@@ -41,10 +65,8 @@ scripts/build-app.sh
 open dist/Relaywatch.app
 ```
 
-For a live check run `swift run RelayCoreTests --live`. In a graphical macOS session `dist/Relaywatch.app/Contents/MacOS/Relaywatch --smoke-test` checks public sources and renders both interfaces under `.build/screens` without loading or modifying a personal library. To generate the DMG and checksum run `scripts/package.sh`.
+The offline tests use simulated X responses. Run `swift run RelayCoreTests --live` to check the 23 built-in feeds and `swift run RelayCoreTests --live-social` to check public social presets. Neither command uses your X token. In a graphical session, `dist/Relaywatch.app/Contents/MacOS/Relaywatch --smoke-test` renders both languages under `.build/screens` without using your library. Run `scripts/package.sh` to create the DMG and checksum.
 
-## Contribute
-
-Please include the official source URL, an example record and its intended product for feed requests. Parser changes belong in [RelayCore](Sources/RelayCore) with offline fixtures in [Tests](Tests). The bundled reader lives in [Web](Web) and the standalone product site lives in [docs](docs). Do not post private notes or full library files in issues.
+[Feed parsers](Sources/RelayCore) · [Reader](Web) · [Website](docs) · [Tests](Tests) · [Issues](https://github.com/yxl-lab/Relaywatch/issues)
 
 [MIT](LICENSE) · [App icon library notices](Web/THIRD_PARTY_NOTICES.txt) · [Website notices](docs/assets/NOTICES.txt). Product names and marks belong to their owners.

@@ -9,13 +9,13 @@ function coverage() {
         : off
           ? ui("已暂停", "Paused")
           : c?.error
-            ? ui("未能检查 · ", "Failed · ") + escape(c.error)
+            ? ui("未能检查 · ", "Failed · ") + escape(f.kind ? socialError(c.error) : c.error)
             : c?.lastSuccess
               ? ui(`${c.size} 条匹配`, `${c.size} matched`)
               : ui("等待检查", "Pending");
-      return `<div class="sourceLine">${logo(f.product)}<div class="fill"><b>${s.lang ? f.nameEN : f.nameZH}</b>
+      return `<div class="sourceLine">${logo(f.product)}<div class="fill"><b>${escape(s.lang ? f.nameEN : f.nameZH)}</b>
   <small class="${c?.error && !off && !muted ? "warning" : ""}">${note} ${c?.lastSuccess ? " · " + ui("上次成功 ", "Last success ") + stamp(c.lastSuccess) : ""}</small></div>
-  ${url(f.url, ui("来源", "Source"))}${muted ? btn("follow:" + f.product, "plus", ui("关注", "Follow")) : btn("pause:" + f.id, null, off ? ui("启用", "Enable") : ui("暂停", "Pause"), off ? "tinted" : "")}</div>`;
+  ${f.kind ? btn("tab:social", null, ui("管理订阅", "Manage"), "plain") : url(f.url, ui("来源", "Source"))}${muted ? btn("follow:" + f.product, "plus", ui("关注", "Follow")) : btn("pause:" + f.id, null, off ? ui("启用", "Enable") : ui("暂停", "Pause"), off ? "tinted" : "")}</div>`;
     })
     .join("");
   return `<div class="row spread hint"><b>${counts()}</b>${btn("refresh", "refresh-cw", busy ? ui("正在检查", "Checking") : ui("现在检查", "Check now"), busy ? "busy" : "primary")}</div>
@@ -32,6 +32,8 @@ function listing() {
     ["30", ui("近 30 天", "30 days")],
     ["all", ui("全部日期", "All dates")],
   ];
+  const activeSource = feeds.find((f) => f.id === view.sourceID);
+  const sourceTag = activeSource ? btn("clearSource", "x", escape(s.lang ? activeSource.nameEN : activeSource.nameZH), "tinted sourceTag") : "";
   const size = Math.min(list.length, Math.max(view.limit, index + 1));
   const html = list
     .slice(0, size)
@@ -62,7 +64,7 @@ function listing() {
   <div class="row spread"><h1>${title()} <span>${list.length}</span></h1><div class="datepick">${sym("calendar-days")}${pick("day", dates, view.day, ui("日期范围", "Date range"))}</div></div>
   <div class="spread filters"><div class="tabs">${["", "p", "t", "o"].map((k) => `<button data-act="filter:${k}" aria-pressed="${view.filter === k}">${k ? kind[k][s.lang] : ui("全部", "All")}</button>`).join("")}</div>
   ${iconBtn("filterbox", "sliders-horizontal", ui("筛选与排序", "Filter & sort"), view.unread || s.sort !== "top" ? "tinted" : "")}</div>
-  </div><div class="scroll" id="stream">${matches()}${
+  </div><div class="scroll" id="stream">${sourceTag}${matches()}${
     html ||
     `<div class="empty">${sym("inbox")}<strong>${empty}</strong><p>${why}</p>
   ${btn("page:feed", "arrow-left", ui("返回收件箱", "Back to inbox"))}${btn("coverage", "rss", ui("查看信源", "Check coverage"), "plain")}</div>`
@@ -118,7 +120,7 @@ function article() {
  <div class="productrow">${logo(p)}<div><strong>${name(p, l)}</strong><div class="meta">${escape(sourceName(e, l))}</div></div>
  <div class="spacer"></div>${languagePicker()}</div>
  <h2>${escape(shown.title)}</h2>
- <div class="tags">${pill(e)}<span class="confirmed">${sym(e.manual ? "link" : "rss")}${e.manual ? ui("待核实", "Unverified") : ui("公开来源", "Public source")}</span><span class="time">${dayLabel(e, l, true)}</span></div>
+ <div class="tags">${pill(e)}<span class="confirmed">${sym(e.manual ? "link" : "rss")}${e.manual ? ui("待核实", "Unverified") : sourceFor(e)?.kind ? ui("社交订阅", "Social feed") : ui("公开来源", "Public source")}</span><span class="time">${dayLabel(e, l, true)}</span></div>
  ${excerpt(shown.summary)}
  ${
    translated

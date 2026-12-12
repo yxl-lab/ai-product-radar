@@ -87,14 +87,44 @@ button, .button { transition: color .16s, transform .2s, background .16s, box-sh
 #appearance { position: relative; margin-left: 10px }
 #appearance::before { position: absolute; left: -6px; height: 20px; content: ''; border-left: 1px solid var(--stroke) }
 #toggle { display: none }
-.hero { padding-top: clamp(46px, 4.6vw, 77px); text-align: center; overflow: hidden; position: relative }
+.hero { padding-top: clamp(24px, 2.5vw, 46px); text-align: center; overflow: hidden; position: relative }
 .intro { position: relative; z-index: 1 }
+.announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--jade);
+  font-size: 14px;
+  font-weight: 540;
+  margin-bottom: 19px;
+}
+.announcement b {
+  letter-spacing: -.02em;
+  font-size: 12px;
+  line-height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  background: var(--button);
+}
+.announcement svg {
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  width: 17px;
+  height: 17px;
+  transition: transform .2s;
+}
+.announcement:hover { color: var(--ink) }
+.announcement:hover svg { transform: translateX(3px) }
 h1, h2 { text-wrap: balance; letter-spacing: -.048em; font-weight: 600; line-height: 1.1 }
 h1 { font-size: clamp(54px, 5.85vw, 92px) }
 h1 em { color: var(--jade); font-family: 'Iowan Old Style', 'Baskerville', Georgia, serif; font-style: italic; font-weight: 500; letter-spacing: -.05em }
 h1:lang(zh-CN) { font-size: clamp(49px, 5.1vw, 79px); letter-spacing: -.053em }
 h1:lang(zh-CN) em { font-family: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', STSong, serif; letter-spacing: -.055em; font-style: normal; font-weight: 700; margin-right: -.8em }
-.intro p, .reader p, .directory p, .setup p, .setup ol, .questions p { line-height: 1.67; color: var(--text); text-wrap: pretty }
+.intro p, .feeds p, .reader p, .directory p, .setup p, .setup ol, .questions p { line-height: 1.67; color: var(--text); text-wrap: pretty }
 .intro p { max-width: 590px; margin: 22px auto 0; font-size: clamp(17px, 1.34vw, 20px); line-height: 1.57; text-wrap: balance }
 .intro p:lang(zh-CN) { line-height: 1.75; font-size: clamp(17px, 1.3vw, 20px) }
 .buttons { gap: 13px; justify-content: center; margin-top: 29px }
@@ -169,8 +199,44 @@ h1:lang(zh-CN) em { font-family: 'Songti SC', 'Noto Serif CJK SC', 'Source Han S
 }
 .zoom { opacity: 0; transition: opacity .22s }
 .capture:hover .zoom, .capture:focus-visible .zoom { opacity: 1 }
-.reader, .directory, .setup, .questions { padding-block: clamp(78px, 8vw, 130px) }
-.reader { padding-top: 35px }
+.feeds, .reader, .directory, .setup, .questions { padding-block: clamp(78px, 8vw, 130px) }
+#social { background: linear-gradient(var(--canvas), var(--surface) 55%); overflow: hidden }
+.feeds {
+  padding-top: clamp(30px, 4vw, 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: 6%;
+  align-items: center;
+}
+.feeds p:lang(zh-CN) { line-height: 1.8 }
+.feeds h2 { font-size: clamp(37px, 3.25vw, 52px) }
+.feeds h2+p, .feeds h2+p+p { font-size: 17px; margin-top: 19px }
+.route { color: var(--jade); font-size: 15px; font-weight: 570; line-height: 1.6; margin: 20px 0 25px; text-wrap: balance }
+.feed-options { display: flex; gap: clamp(16px, 2vw, 32px); border-bottom: 1px solid var(--stroke) }
+.feed-options button {
+  font-size: 15px;
+  padding: 12px 1px;
+  margin-bottom: -1px;
+  font-weight: 540;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+}
+.feed-options button:hover, .feed-options button[aria-selected=true] { color: var(--jade) }
+.feed-options button[aria-selected=true] { border-color: currentColor }
+.feed-help { display: grid; margin-top: 15px; gap: 12px; font-size: 15px }
+/* Keep the preview still when the selected instructions wrap to a different height. */
+.feed-help [aria-hidden] { grid-area: 1 / 1 }
+.feed-help [aria-hidden=true] { visibility: hidden }
+.feed-stage { position: relative; isolation: isolate }
+.feed-stage::before {
+  position: absolute;
+  content: '';
+  inset: -16% -40% -18% -7%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 58% 50%, var(--soft) 30%, transparent 68%);
+}
+.feed-stage .capture { width: 100%; border-radius: 12px }
+.feed-stage .zoom { opacity: 1 }
 .title, .directory, .setup, .questions { display: grid; grid-template-columns: 5fr 6fr; column-gap: 8.5%; align-items: start }
 .title { align-items: end }
 h2 { font-size: clamp(43px, 3.7vw, 59px) }
@@ -229,6 +295,11 @@ body:has(dialog[open]) { overflow: hidden }
   .wordmark { font-size: 20px }
   .wordmark span { font-size: 15px }
   .capture { width: 89% }
+  .feeds { grid-template-columns: minmax(0,9fr) minmax(0,11fr); gap: 4% }
+  .feeds h2 { font-size: 35px }
+  .feeds h2+p, .feeds h2+p+p { font-size: 16px }
+  .route { font-size: 14px; margin: 14px 0 }
+  .feed-help { font-size: 14px }
   .title, .directory, .setup, .questions { column-gap: 6% }
   .title>p { font-size: 17px }
   h2 { font-size: 39px }
@@ -251,7 +322,9 @@ body:has(dialog[open]) { overflow: hidden }
   .orb { width: 9.8vw; left: 89%; top: 18% }
   h2 { font-size: 35px }
   .reader, .directory, .setup, .questions { padding-block: 64px }
-  .reader { padding-top: 10px }
+  .feeds { grid-template-columns: minmax(0,1fr); gap: 30px; padding-block: 16px 70px }
+  .feed-stage .capture { border-radius: 9px }
+  .feed-help { font-size: 15px }
   .process { gap: 0; grid-template-columns: 1fr; margin-top: 34px }
   .process li { display: grid; grid-template-columns: minmax(155px, 31%) 1fr; padding-block: 27px; column-gap: 5%; align-items: center }
   .process li:last-child { padding-bottom: 0 }
@@ -270,7 +343,8 @@ body:has(dialog[open]) { overflow: hidden }
   .intro { width: min(100% - 28px, 520px) }
   .intro p { max-width: 92%; font-size: 16px; margin-top: 17px; line-height: 1.57 }
   .intro p:lang(zh-CN) { font-size: clamp(14px, 4.27vw, 15.5px); max-width: 100% }
-  .hero { padding-top: 38px }
+  .hero { padding-top: 20px }
+  .announcement { font-size: 13px; margin-bottom: 14px }
   h1 { font-size: clamp(43px, 11vw, 54px); letter-spacing: -.05em }
   h1:lang(zh-CN) { font-size: clamp(38px, 10.6vw, 51px) }
   h1 em { display: block; margin-top: 4px }
@@ -311,7 +385,9 @@ body:has(dialog[open]) { overflow: hidden }
   .controls button { min-width: 35px }
   #lang svg { display: none }
   .reader, .directory, .setup, .questions { padding-block: 46px }
-  .reader { padding-top: 9px }
+  .announcement { font-size: 12px; gap: 6px }
+  .feeds h2 { font-size: 32px }
+  .feed-help { font-size: 14px }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }

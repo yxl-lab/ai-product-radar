@@ -62,7 +62,7 @@ extension Collector {
     }
 }
 
-private extension FeedSource {
+extension FeedSource {
     func accepts(_ headline: String, body: String) -> Bool {
         let title = headline.lowercased()
         switch id {
@@ -116,7 +116,7 @@ private extension FeedSource {
     }
 }
 
-private final class Dates {
+final class Dates {
     let iso = ISO8601DateFormatter()
     let fractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()

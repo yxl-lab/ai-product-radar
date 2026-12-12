@@ -12,7 +12,8 @@ public struct FeedSource: Codable, Sendable {
     }
 
     var allowedHosts: Set<String> {
-        var hosts: Set<String> = [URL(string: url)!.host!]
+        guard let host = URL(string: url)?.host else { return [] }
+        var hosts: Set<String> = [host]
         switch product {
         case "codex": hosts.formUnion(["developers.openai.com", "learn.chatgpt.com", "openai.com"])
         case "copilot": hosts.formUnion(["blog.github.com", "github.blog"])
@@ -117,13 +118,13 @@ public enum Collector {
     }
 }
 
-private struct DownloadFailure: Error {
+struct DownloadFailure: Error {
     let code: String
 }
 
 /// URLSession serializes the delegate callbacks. Cancel before appending an oversized
 /// chunk even for compressed responses with no useful Content-Length header.
-private final class FeedDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+final class FeedDownload: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     typealias Reply = Result<Data, DownloadFailure>
     private let source: FeedSource
     private var bytes = Data()
@@ -133,9 +134,13 @@ private final class FeedDownload: NSObject, URLSessionDataDelegate, @unchecked S
     private var activeTask: URLSessionDataTask?
     private var cancelled = false
     private var redirects = 0
-    private var limit: Int { source.id == "codex-app" ? 10_000_000 : 3_000_000 }
+    private let subscription: Bool
+    private var limit: Int { source.id == "codex-app" || subscription ? 10_000_000 : 3_000_000 }
 
-    init(_ source: FeedSource) { self.source = source }
+    init(_ source: FeedSource, subscription: Bool = false) {
+        self.source = source
+        self.subscription = subscription
+    }
 
     func fetch() async -> Reply {
         if Task.isCancelled { return .failure(.init(code: "cancelled")) }
@@ -172,7 +177,7 @@ private final class FeedDownload: NSObject, URLSessionDataDelegate, @unchecked S
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         redirects += 1
-        guard redirects <= 3, let next = request.url, source.allows(next) else {
+        guard !subscription, redirects <= 3, let next = request.url, source.allows(next) else {
             failure = "redirect_blocked"
             completionHandler(nil)
             return

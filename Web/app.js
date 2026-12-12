@@ -18,7 +18,8 @@ function render(keep = "none", skipHeader = false) {
   for (const q in sc)
     if ($(q) && (keep === "all" || q === "aside nav" || (keep === "list" && q === "#stream")))
       $(q).scrollTop = sc[q];
-  if (view.dialog && view.dialog !== "add") modal(view.dialog);
+  // Keep unfinished forms intact while refresh and menu-bar events update the inbox.
+  if (view.dialog && !["add", "social", "socialRemove"].includes(view.dialog)) modal(view.dialog);
   status();
 }
 function jump(page = "feed") {
@@ -28,12 +29,13 @@ function jump(page = "feed") {
     product: "",
     filter: "",
     byline: "",
+    sourceID: "",
     day: page === "saved" ? "all" : "7",
     limit: 75,
     q: "",
     unread: false,
     mobileDetail: false,
-    tab: "products",
+    tab: "social",
     selected: "",
   });
   $("#window").classList.remove("navopen");
@@ -45,7 +47,16 @@ function move(k) {
   $("#stream .current")?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 function act(a, val) {
+  if (a.startsWith("social")) return socialAction(a, val);
   switch (a) {
+    case "clearSource":
+      view.sourceID = "";
+      view.selected = "";
+      break;
+    case "products":
+      jump("sources");
+      view.tab = "products";
+      break;
     case "refresh":
       requestRefresh();
       return;

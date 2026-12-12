@@ -9,6 +9,9 @@ struct Tests {
     }
 
     static func main() async {
+        await XTests.run()
+        await SocialTests.run()
+        try! await SocialTests.persistence()
         let sources = Collector.sources
         precondition(Set(sources.map(\.id)).count == sources.count)
         precondition(sources.allSatisfy { $0.url.hasPrefix("https://") })

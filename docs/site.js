@@ -28,10 +28,15 @@
     const image = byId("preview");
     image.alt = zh ? "Relaywatch 中文版动态收件箱" : "Relaywatch inbox in English";
     image.src = zh ? "assets/app-zh.png" : "assets/app-en.png";
+    const feeds = byId("feed-preview");
+    feeds.alt = zh ? "观澜中文界面下的社交订阅管理" : "Manage social feeds in Relaywatch";
+    feeds.src = zh ? "assets/social-zh.png" : "assets/social-en.png";
+    document.querySelector(".feed-options").setAttribute("aria-label", zh ? "订阅方式" : "Subscription methods");
     byId("lang").setAttribute("aria-label", zh ? "EN · Switch to English" : "中文 · 切换到中文");
     byId("appearance").setAttribute("aria-label",
       isDark() ? (zh ? "切换至浅色" : "Switch to light mode") : (zh ? "切换至深色" : "Switch to dark mode"));
     byId("screenshot").setAttribute("aria-label", zh ? "放大应用截图" : "Enlarge app screenshot");
+    byId("feed-screenshot").setAttribute("aria-label", zh ? "放大社交订阅截图" : "Enlarge social feeds screenshot");
     byId("close").setAttribute("aria-label", zh ? "关闭预览" : "Close preview");
     byId("toggle").setAttribute("aria-label", zh ? "菜单" : "Menu");
     byId("zoomed").setAttribute("aria-label", zh ? "应用截图" : "App screenshot");
@@ -71,14 +76,37 @@
         menu.focus();
       }
     });
+    const methods = Array.from(document.querySelectorAll(".feed-options [role=tab]"));
+    function choose(tab) {
+      for (const option of methods) {
+        const active = tab === option;
+        option.setAttribute("aria-selected", String(active));
+        option.tabIndex = active ? 0 : -1;
+        byId(option.getAttribute("aria-controls")).setAttribute("aria-hidden", String(!active));
+      }
+    }
+    choose(methods[0]);
+    methods.forEach((tab, index) => {
+      tab.addEventListener("click", () => choose(tab));
+      tab.addEventListener("keydown", event => {
+        const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: methods.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        const target = methods[(next + methods.length) % methods.length];
+        choose(target);
+        target.focus();
+      });
+    });
     const modal = byId("zoomed");
-    byId("screenshot").addEventListener("click", () => {
-      const image = modal.querySelector("img");
-      image.src = byId("preview").src;
-      image.alt = byId("preview").alt;
-      modal.showModal();
-      const viewport = modal.querySelector(".scroll-image");
-      viewport.scrollTo(0, 0);
+    document.querySelectorAll("button.capture").forEach(button => {
+      button.addEventListener("click", () => {
+        const image = modal.querySelector("img");
+        const preview = button.querySelector("img");
+        image.src = preview.src;
+        image.alt = preview.alt;
+        modal.showModal();
+        modal.querySelector(".scroll-image").scrollTo(0, 0);
+      });
     });
     modal.addEventListener("click", event => {
       if (event.target === modal || byId("close").contains(event.target)) modal.close();

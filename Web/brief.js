@@ -20,8 +20,8 @@ function narrative(l) {
     end = dayLabel(items[0], l, true);
   const period = start === end ? start : `${start} – ${end}`;
   const note = l
-    ? `${ok} of ${total} active sources checked. Public links and manual entries only. Untranslated excerpts remain in their original language.`
-    : `${total} 个启用来源中已成功检查 ${ok} 个。仅收录公开来源和手动条目。未翻译的内容保留原文。`;
+    ? `${ok} of ${total} active sources checked. Check original links for context. Untranslated excerpts remain in their original language.`
+    : `${total} 个启用来源中已成功检查 ${ok} 个。请核对原文链接。未翻译的内容保留原文。`;
   const sections = items.map((e) => {
     const show = reading(e, l);
     return {

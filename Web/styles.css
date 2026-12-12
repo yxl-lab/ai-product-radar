@@ -1416,3 +1416,11 @@ textarea {
     display: none;
   }
 }
+
+#stream .sourceTag {
+  margin: 12px 12px 0;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  white-space: nowrap;
+  justify-content: flex-start;
+}
