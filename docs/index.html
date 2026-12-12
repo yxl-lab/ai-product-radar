@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Follow AI coding and productivity releases, check original sources and export weekly Markdown briefs on your Mac. Free, open source, English and Chinese.">
+  <meta property="og:title" content="Relaywatch · 观澜">
+  <meta property="og:description" content="One inbox for AI releases. Follow coding and productivity tools on macOS.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://yxl-lab.github.io/Relaywatch/assets/app-en.png">
+  <meta property="og:image:alt" content="Relaywatch on macOS">
+  <meta property="og:url" content="https://yxl-lab.github.io/Relaywatch/">
+  <title>Relaywatch — AI product updates for Mac</title>
+  <link rel="icon" type="image/png" href="assets/icon-small.png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="canonical" href="https://yxl-lab.github.io/Relaywatch/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://yxl-lab.github.io/Relaywatch/?lang=zh">
+  <link rel="alternate" hreflang="en" href="https://yxl-lab.github.io/Relaywatch/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://yxl-lab.github.io/Relaywatch/">
+  <link rel="stylesheet" href="site.css">
+  <noscript><style>.controls, #screenshot, .seascape { display: none }</style></noscript>
+  <script src="site.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Relaywatch",
+      "alternateName": "观澜",
+      "operatingSystem": "macOS 14+ (Apple silicon)",
+      "applicationCategory": "BusinessApplication",
+      "inLanguage": ["en", "zh-Hans"],
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "url": "https://yxl-lab.github.io/Relaywatch/",
+      "downloadUrl": "https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg"
+    }
+  </script>
+</head>
+<body id="home">
+  <!-- Icons are embedded for offline use. Licenses are in assets/NOTICES.txt. -->
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="i-apple" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M11.932 6.908c.95 0 2.727-1.291 4.595-1.1.782.032 2.976.316 4.388 2.38-.113.069-2.622 1.528-2.593 4.565.034 3.617 3.166 4.828 3.221 4.85-.029.086-.506 1.723-1.658 3.416-1.002 1.463-2.039 2.919-3.675 2.95-1.606.03-2.125-.955-3.96-.955s-2.409.923-3.931.984c-1.581.06-2.78-1.58-3.79-3.037-2.065-2.98-3.64-8.422-1.527-12.087 1.051-1.824 2.93-2.98 4.969-3.009 1.549-.032 3.011 1.043 3.96 1.043zM16.552 0c.153 1.407-.411 2.817-1.251 3.833-.837 1.013-2.214 1.804-3.555 1.7-.185-1.378.495-2.814 1.27-3.712C13.883.805 15.346.05 16.553 0z"></path></symbol>
+<symbol id="i-github" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 0c6.63 0 12 5.276 12 11.79-.001 5.067-3.29 9.567-8.175 11.187-.6.118-.825-.25-.825-.56 0-.398.015-1.665.015-3.242 0-1.105-.375-1.813-.81-2.181 2.67-.295 5.475-1.297 5.475-5.822 0-1.297-.465-2.344-1.23-3.169.12-.295.54-1.503-.12-3.125 0 0-1.005-.324-3.3 1.209a11.32 11.32 0 00-3-.398c-1.02 0-2.04.133-3 .398-2.295-1.518-3.3-1.209-3.3-1.209-.66 1.622-.24 2.83-.12 3.125-.765.825-1.23 1.887-1.23 3.169 0 4.51 2.79 5.527 5.46 5.822-.345.294-.66.81-.765 1.577-.69.31-2.415.81-3.495-.973-.225-.354-.9-1.223-1.845-1.209-1.005.015-.405.56.015.781.51.28 1.095 1.327 1.23 1.666.24.663 1.02 1.93 4.035 1.385 0 .988.015 1.916.015 2.196 0 .31-.225.664-.825.56C3.303 21.374-.003 16.867 0 11.791 0 5.276 5.37 0 12 0z"></path></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol></svg>
+  <header class="top wrap">
+    <a href="#home" class="wordmark"><img src="assets/icon-small.png" alt="" width="46" height="46">Relaywatch<span lang="zh-CN">观澜</span></a>
+    <nav aria-label="Menu" id="navigation">
+      <a href="#workflow"><span lang="en">How it works</span><span lang="zh-CN">使用方式</span></a>
+      <a href="#sources"><span lang="en">Sources</span><span lang="zh-CN">监测范围</span></a>
+      <a href="#install"><span lang="en">Install</span><span lang="zh-CN">安装指南</span></a>
+      <a href="#faq"><span lang="en">FAQ</span><span lang="zh-CN">常见问题</span></a>
+    </nav>
+    <div class="controls">
+      <button type="button" id="lang" aria-label="切换到中文"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><span lang="en">中文</span><span lang="zh-CN">EN</span></button>
+      <button type="button" id="appearance" aria-label="Toggle theme">
+        <svg class="ico for-light" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="ico for-dark" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <button type="button" id="toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation">
+        <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="intro wrap">
+        <h1><span lang="en">One inbox for <em>AI releases.</em></span><span lang="zh-CN">AI 产品动态，<em>一处读完。</em></span></h1>
+        <p lang="en">Track AI coding and productivity tools on your Mac. Read original sources, take notes and write a weekly brief.</p>
+        <p lang="zh-CN">跟踪全球 AI 编程与办公产品的官方更新。<br>在 Mac 上读原文、做笔记，整理一周简报。</p>
+        <div class="buttons">
+          <a class="button download" href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg">
+            <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg><span lang="en">Download for Mac</span><span lang="zh-CN">下载 Mac 版</span>
+          </a>
+          <a class="button repository" href="https://github.com/yxl-lab/Relaywatch">
+            <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span lang="en">View on GitHub</span><span lang="zh-CN">查看 GitHub</span>
+          </a>
+        </div>
+        <div class="requirements"><span>macOS 14+ &nbsp;·&nbsp; Apple silicon</span><span aria-hidden="true">·</span>
+          <a href="#install"><span lang="en">First launch guide</span><span lang="zh-CN">首次安装须知</span></a>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="seascape" aria-hidden="true">
+          <div class="orb"></div>
+          <canvas id="coast"></canvas>
+        </div>
+        <button class="capture" type="button" aria-label="Enlarge app screenshot" id="screenshot">
+          <img alt="Relaywatch on macOS" width="1360" height="920" fetchpriority="high" id="preview">
+          <span class="zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+        </button>
+        <noscript><img src="assets/app-en.png" alt="Relaywatch on macOS" class="capture" width="1360" height="920"></noscript>
+      </div>
+    </section>
+
+    <section class="reader wrap" id="workflow">
+      <div class="title">
+        <h2><span lang="en">From release notes<br>to a weekly brief.</span><span lang="zh-CN">从每日更新<br>到一份周报。</span></h2>
+        <p lang="en">A reading routine for product teams. Follow a shortlist of tools and keep the changes worth sharing.</p>
+        <p lang="zh-CN">为产品经理的日常调研而设计。选好关注的产品，把值得讨论的变化留给团队。</p>
+      </div>
+      <ol class="process">
+        <li>
+          <svg class="diagram" viewBox="0 0 240 98" aria-hidden="true">
+            <path d="M24 20H72C99 20 98 49 122 49H212M24 49H120M24 78H72C99 78 98 49 122 49"/>
+            <circle class="paper" cx="24" cy="20" r="6"/><circle class="paper" cx="24" cy="49" r="6"/><circle class="paper" cx="24" cy="78" r="6"/>
+            <path class="mint" d="M151 22H199L215 57V74H135V57Z"/>
+            <path d="M135 57H161L166 64H184L189 57H215M166 34H184M161 43H189"/>
+            <circle class="signal" cx="115" cy="48" r="4"/>
+          </svg>
+          <h3><span lang="en">Collect updates</span><span lang="zh-CN">收录官方动态</span></h3>
+          <p lang="en">Relaywatch checks release feeds, changelogs and official blogs while the app runs. Refresh on demand before a review.</p>
+          <p lang="zh-CN">应用运行时定期检查订阅源、版本日志和官方博客。开会前也可以手动刷新，查看最新记录。</p>
+        </li>
+        <li>
+          <svg class="diagram" viewBox="0 0 240 98" aria-hidden="true">
+            <g transform="rotate(-7 91 47)">
+              <rect x="46" y="18" width="91" height="57" rx="7" class="mint"/>
+              <path d="M57 31H116M57 40H124M57 49H101M57 58H93"/>
+            </g>
+            <rect x="84" y="24" width="101" height="61" rx="7" class="paper"/>
+            <path d="M96 39H141M96 50H166M96 61H133M96 72H146"/>
+            <circle cx="176" cy="31" r="21" class="mint"/>
+            <path d="M165 41L186 20M169 20H186V37"/>
+            <circle cx="175" cy="31" r="4" class="signal"/>
+          </svg>
+          <h3><span lang="en">Read the original</span><span lang="zh-CN">回到一手出处</span></h3>
+          <p lang="en">Search by public byline, then open the original post to check dates and availability. Save useful items and add your notes.</p>
+          <p lang="zh-CN">按公开署名查找作者，打开原文核对发布时间和适用条件。收藏有价值的线索，记下你的判断。</p>
+        </li>
+        <li>
+          <svg class="diagram" viewBox="0 0 240 98" aria-hidden="true">
+            <rect x="84" y="10" width="71" height="78" rx="6" class="mint" transform="rotate(8 119 49)"/>
+            <rect x="76" y="10" width="71" height="78" rx="6" class="paper"/>
+            <path d="M88 24H116M88 35H133M88 46H133M88 57H122M88 68H114"/>
+            <path d="M157 52H185V77H132V52Z" class="mint"/>
+            <path d="M141 70V59L147 65L153 59V70M167 59V70M161 65L167 71L173 65"/>
+            <circle class="signal" cx="89" cy="24" r="4"/>
+          </svg>
+          <h3><span lang="en">Make the brief yours</span><span lang="zh-CN">挑选本周重点</span></h3>
+          <p lang="en">Choose stories for your weekly Markdown brief. Source links travel with the report. Your private notes stay on your Mac.</p>
+          <p lang="zh-CN">把选中的动态导出为 Markdown 周报，保留原文链接。私人备注留在本机，不随周报分享。</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="sources">
+      <div class="wrap directory">
+        <div>
+          <h2><span lang="en">Inside the watchlist.</span><span lang="zh-CN">在这里关注谁？</span></h2>
+          <p lang="en">Choose from 23 subscriptions across 15 products. Several products share a feed, so Relaywatch checks 21 distinct URLs. Select a product to see its source.</p>
+          <p lang="zh-CN">15 款产品，23 个订阅项。部分产品共用发布渠道，实际检查 21 个不同地址。点击产品名查看公开信源。</p>
+        </div>
+        <div>
+          <h3><span lang="en">AI coding</span><span lang="zh-CN">AI 编程</span></h3>
+          <div class="directory-list">
+            <a href="https://learn.chatgpt.com/docs/changelog">Codex</a>
+            <a href="https://claude.com/changelog?product=claude-code">Claude Code</a>
+            <a href="https://grok.com/product/build/changelog">Grok Build</a>
+            <a href="https://bolt.new/blog/category/product">Bolt.new</a>
+            <a href="https://changelog.qoder.com/app">Qoder</a>
+            <a href="https://github.com/QwenLM/qwen-code/releases">Qwen Code</a>
+            <a href="https://forum.trae.cn/">TRAE</a>
+            <a href="https://github.blog/changelog/">GitHub Copilot</a>
+          </div>
+          <h3><span lang="en">Productivity &amp; platforms</span><span lang="zh-CN">AI 办公与开发平台</span></h3>
+          <div class="directory-list">
+            <a href="https://docs.qwenwork.cn/release-notes/desktop"><span lang="en">QwenWork</span><span lang="zh-CN">千问办公</span></a>
+            <a href="https://grok.com/product/bot/changelog">Grok Bot</a>
+            <a href="https://claude.com/changelog">Claude Cowork</a>
+            <a href="https://workspaceupdates.googleblog.com/">Gemini</a>
+            <a href="https://wukong.dingtalk.com/docs/changelog/"><span lang="en">Wukong</span><span lang="zh-CN">钉钉悟空</span></a>
+            <a href="https://www.bytedance.com/newsroom?locale=zh"><span lang="en">Doubao Work</span><span lang="zh-CN">豆包工作</span></a>
+            <a href="https://claude.com/changelog">Claude Platform</a>
+          </div>
+          <p lang="en">Coverage varies. Wukong tracks page revisions. Doubao Work uses the ByteDance newsroom. You can add public X and WeChat links by hand.</p>
+          <p lang="zh-CN">不同产品的覆盖范围有所不同。悟空跟踪日志页面变动，豆包工作取自字节跳动新闻中心。X 帖文和公众号文章可手动添加公开链接。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="wrap setup">
+      <div>
+        <div class="app"><img src="assets/icon-small.png" alt="" width="94" height="94"></div>
+        <h2><span lang="en">Get Relaywatch.</span><span lang="zh-CN">在 Mac 上使用。</span></h2>
+        <p>v0.1.0 &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple silicon</p>
+        <a class="button download" href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg">
+          <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg><span lang="en">Download for Mac</span><span lang="zh-CN">下载 Mac 版</span>
+        </a>
+      </div>
+      <div>
+        <h3><span lang="en">Before you install</span><span lang="zh-CN">首次安装须知</span></h3>
+        <p lang="en">This build has no Developer ID signature or Apple notarization. macOS may block the first launch. Download only from the <a href="https://github.com/yxl-lab/Relaywatch/releases/latest">GitHub release</a> and verify its <a href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg.sha256">SHA-256 checksum</a> before opening.</p>
+        <p lang="zh-CN">当前版本没有 Developer ID 签名，未经 Apple 公证。首次启动可能被 macOS 拦截。请仅从 <a href="https://github.com/yxl-lab/Relaywatch/releases/latest">GitHub 发布页</a>下载，并在打开前核对 <a href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg.sha256">SHA-256 校验值</a>。</p>
+        <ol>
+          <li><span lang="en">Open the DMG and drag Relaywatch into Applications.</span><span lang="zh-CN">打开 DMG，将 Relaywatch 拖入「应用程序」。</span></li>
+          <li><span lang="en">Open the app from Applications. If macOS cannot verify the developer, follow <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a> only if you trust the source and have verified the file.</span><span lang="zh-CN">从「应用程序」打开。如系统提示无法验证开发者，请在确认来源可信且文件完整后，参考 <a href="https://support.apple.com/zh-cn/102445">Apple 官方说明</a>处理。</span></li>
+        </ol>
+      </div>
+    </section>
+    <section id="faq" class="wrap questions">
+      <h2><span lang="en">Questions.</span><span lang="zh-CN">常见问题。</span></h2>
+      <div>
+        <details>
+          <summary><span lang="en">Do I need an account or an API key?</span><span lang="zh-CN">需要登录或配置 API 密钥吗？</span></summary>
+          <p lang="en">No. Relaywatch is free and open source. Your Mac checks public feeds directly. A publisher may require a separate login to read its full article.</p>
+          <p lang="zh-CN">不需要。Relaywatch 免费开源，由你的 Mac 直接读取公开来源。个别网站可能要求登录后才能查看全文。</p>
+        </details>
+        <details>
+          <summary><span lang="en">Does it check sources when my Mac is off?</span><span lang="zh-CN">关机时还能持续监测吗？</span></summary>
+          <p lang="en">Scheduled checks need the app running, your Mac awake and a network connection. Refresh when you return. Feed history varies by publisher.</p>
+          <p lang="zh-CN">自动检查需要应用运行，且 Mac 保持唤醒和联网。回来后可手动刷新。各站点保留历史内容的时长不同。</p>
+        </details>
+        <details>
+          <summary><span lang="en">Are releases translated automatically?</span><span lang="zh-CN">海外动态会自动翻译成中文吗？</span></summary>
+          <p lang="en">Live updates arrive in their original language. On macOS 15 or later you can translate an individual title and summary with Apple Translation, subject to language pack availability. The interface and built-in examples support English and Simplified Chinese.</p>
+          <p lang="zh-CN">动态默认保留原文。macOS 15 及以上可手动调用 Apple 系统翻译，翻译单条动态的标题和摘要，需有可用的语言包。界面和内置案例均支持简体中文和英文。</p>
+        </details>
+        <details>
+          <summary><span lang="en">Where do my notes go?</span><span lang="zh-CN">我的备注会保存在哪里？</span></summary>
+          <p lang="en">Notes and saved items live on your Mac. No Relaywatch cloud account receives them. When you refresh or open a source, your Mac connects to that publisher.</p>
+          <p lang="zh-CN">备注和收藏保存在本机，不上传到 Relaywatch 云端。刷新或打开原文时，你的 Mac 会连接相应的发布网站。</p>
+        </details>
+        <details>
+          <summary><span lang="en">How can I request another source?</span><span lang="zh-CN">如何建议新增产品或信源？</span></summary>
+          <p lang="en">Share the product name and its official public changelog in a <a href="https://github.com/yxl-lab/Relaywatch/issues">GitHub issue</a>. Keep private account details out of public reports.</p>
+          <p lang="zh-CN">欢迎在 <a href="https://github.com/yxl-lab/Relaywatch/issues">GitHub Issues</a> 留下产品名和官方公开更新地址，请勿附上私人账号信息。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#home" class="wordmark"><img src="assets/icon-small.png" alt="" width="34" height="34" loading="lazy">Relaywatch</a>
+    <div>
+      <a href="https://github.com/yxl-lab/Relaywatch">GitHub</a>
+      <a href="https://github.com/yxl-lab/Relaywatch/releases"><span lang="en">Releases</span><span lang="zh-CN">版本记录</span></a>
+      <a href="https://github.com/yxl-lab/Relaywatch/issues"><span lang="en">Feedback</span><span lang="zh-CN">反馈</span></a>
+      <a href="https://github.com/yxl-lab">© yxl-lab</a>
+    </div>
+  </footer>
+  <dialog id="zoomed">
+    <button id="close" aria-label="Close preview" type="button"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <div class="scroll-image"><img width="1360" height="920" alt="Relaywatch on macOS"></div>
+  </dialog>
+</body>
+</html>

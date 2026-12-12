@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+.swiftpm/
+dist/
+.env*
+*.p12
+*.mobileprovision
+node_modules/
+
+# Local product-design workspace, separate from the shipping app
+/design/
+/prototype.html

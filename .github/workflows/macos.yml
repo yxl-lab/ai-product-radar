@@ -1,0 +1,26 @@
+name: macOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check feed parsers and inbox behavior offline
+        run: |
+          swift run RelayCoreTests
+          node --test Tests/library.test.mjs
+          for script in Web/*.js docs/*.js; do node --check "$script"; done
+      - name: Verify the application bundle
+        run: |
+          scripts/build-app.sh
+          codesign --verify --strict --verbose=2 dist/Relaywatch.app
+          test -s dist/Relaywatch.app/Contents/Resources/Web/index.html

@@ -1,0 +1,425 @@
+import AppKit
+import RelayCore
+import SwiftUI
+import Translation
+import UniformTypeIdentifiers
+import WebKit
+
+@available(macOS 15.0, *)
+private struct TranslateEntry: View {
+  let title: String
+  let excerpt: String
+  let toEnglish: Bool
+  let finish: @MainActor (String?, String?) -> Void
+
+  var body: some View {
+    Color.clear.frame(width: 1, height: 1)
+      .translationTask(
+        source: Locale.Language(identifier: toEnglish ? "zh-Hans" : "en"),
+        target: Locale.Language(identifier: toEnglish ? "en" : "zh-Hans")
+      ) { session in
+        do {
+          let translatedTitle = try await session.translate(title).targetText
+          let translatedExcerpt =
+            excerpt.isEmpty ? "" : try await session.translate(excerpt).targetText
+          finish(translatedTitle, translatedExcerpt)
+        } catch {
+          finish(nil, nil)
+        }
+      }
+  }
+}
+
+@main
+@MainActor
+final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler
+{
+  static func main() {
+    let app = NSApplication.shared
+    let delegate = RelayApp()
+    app.delegate = delegate
+    app.setActivationPolicy(.regular)
+    withExtendedLifetime(delegate) { app.run() }
+  }
+
+  private var window: NSWindow!
+  private var web: WKWebView!
+  private var statusItem: NSStatusItem!
+  private var refreshTimer: Timer?
+  private var running = false
+  private var ready = false
+  private var chinese = Locale.preferredLanguages.first?.hasPrefix("zh") == true
+  private var currentSources = [String]()
+  private var interval = 120
+  private var lastAttempt = Date.distantPast
+  private var count = 0
+  private var headlines: [[String: String]] = []
+  private var pendingState: Data?
+  private var saveTask: DispatchWorkItem?
+  private var translator: NSView?
+  private let preview = CommandLine.arguments.contains("--smoke-test")
+  private var webRoot: URL {
+    let bundled = Bundle.main.resourceURL?.appendingPathComponent("Web")
+    if let bundled,
+      FileManager.default.fileExists(atPath: bundled.appendingPathComponent("index.html").path)
+    {
+      return bundled
+    }
+    return URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent(
+      "Web")
+  }
+  private var stateFile: URL {
+    FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("Relaywatch").appendingPathComponent("library.json")
+  }
+
+  func applicationDidFinishLaunching(_ notification: Notification) {
+    let config = WKWebViewConfiguration()
+    config.websiteDataStore = .nonPersistent()
+    config.userContentController.add(self, name: "relay")
+    web = WKWebView(frame: .zero, configuration: config)
+    web.navigationDelegate = self
+    web.allowsLinkPreview = false
+    web.allowsBackForwardNavigationGestures = false
+    let size = preview ? NSSize(width: 1360, height: 920) : NSSize(width: 1300, height: 820)
+    window = NSWindow(
+      contentRect: NSRect(origin: .zero, size: size),
+      styleMask: [.titled, .closable, .resizable, .miniaturizable],
+      backing: .buffered, defer: false)
+    window.title = "Relaywatch"
+    window.contentMinSize = NSSize(width: 820, height: 540)
+    window.isReleasedWhenClosed = false
+    window.contentView = web
+    window.center()
+    if preview {
+      window.appearance = NSAppearance(named: .aqua)
+      let container = NSView(frame: web.frame)
+      window.contentView = container
+      container.addSubview(web)
+      web.autoresizingMask = []
+      web.frame = NSRect(origin: .zero, size: size)
+      window.orderBack(nil)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 110) { self.failSmoke("Timeout") }
+    } else {
+      window.setFrameAutosaveName("Relaywatch.main")
+      statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+      statusItem.button?.image = NSImage(
+        systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "Relaywatch")
+      statusItem.button?.imagePosition = .imageLeading
+      buildMenus()
+      openWindow()
+      NSWorkspace.shared.notificationCenter.addObserver(
+        self, selector: #selector(checkIfDue),
+        name: NSWorkspace.didWakeNotification, object: nil)
+      refreshTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+        Task { @MainActor in self?.checkIfDue() }
+      }
+    }
+    web.loadFileURL(webRoot.appendingPathComponent("index.html"), allowingReadAccessTo: webRoot)
+  }
+
+  func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool
+  {
+    openWindow()
+    return true
+  }
+  func applicationWillTerminate(_ notification: Notification) { flush() }
+
+  @objc private func openWindow() {
+    window.makeKeyAndOrderFront(nil)
+    NSApp.activate(ignoringOtherApps: true)
+  }
+  private func tr(_ zh: String, _ en: String) -> String { chinese ? zh : en }
+
+  private func buildMenus() {
+    guard !preview else { return }
+    let menu = NSMenu()
+    func add(_ title: String) -> NSMenu {
+      let item = menu.addItem(withTitle: title, action: nil, keyEquivalent: "")
+      let group = NSMenu(title: title)
+      item.submenu = group
+      return group
+    }
+    let app = add("Relaywatch")
+    app.addItem(
+      withTitle: tr("关于 Relaywatch", "About Relaywatch"),
+      action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    app.addItem(withTitle: tr("设置…", "Settings…"), action: #selector(settings), keyEquivalent: ",")
+      .target = self
+    app.addItem(.separator())
+    app.addItem(
+      withTitle: tr("隐藏 Relaywatch", "Hide Relaywatch"), action: #selector(NSApplication.hide(_:)),
+      keyEquivalent: "h")
+    app.addItem(
+      withTitle: tr("退出 Relaywatch", "Quit Relaywatch"),
+      action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let file = add(tr("文件", "File"))
+    file.addItem(
+      withTitle: tr("现在检查", "Refresh now"), action: #selector(refresh), keyEquivalent: "r"
+    ).target = self
+    file.addItem(
+      withTitle: tr("录入链接…", "Add link…"), action: #selector(addLink), keyEquivalent: "n"
+    ).target = self
+    file.addItem(
+      withTitle: tr("关闭窗口", "Close Window"), action: #selector(NSWindow.performClose(_:)),
+      keyEquivalent: "w")
+    let edit = add(tr("编辑", "Edit"))
+    for (zh, en, key, sel) in [
+      ("撤销", "Undo", "z", "undo:"), ("重做", "Redo", "Z", "redo:"),
+      ("剪切", "Cut", "x", "cut:"), ("拷贝", "Copy", "c", "copy:"), ("粘贴", "Paste", "v", "paste:"),
+      ("全选", "Select All", "a", "selectAll:"),
+    ] {
+      edit.addItem(withTitle: tr(zh, en), action: Selector(sel), keyEquivalent: key)
+    }
+    edit.addItem(withTitle: tr("搜索", "Search"), action: #selector(search), keyEquivalent: "k")
+      .target = self
+    let win = add(tr("窗口", "Window"))
+    win.addItem(
+      withTitle: tr("最小化", "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)),
+      keyEquivalent: "m")
+    win.addItem(
+      withTitle: tr("显示主窗口", "Show Relaywatch"), action: #selector(openWindow), keyEquivalent: "0"
+    ).target = self
+    NSApp.mainMenu = menu
+    statusMenu()
+  }
+
+  private func statusMenu() {
+    guard !preview else { return }
+    let menu = NSMenu()
+    let first = menu.addItem(
+      withTitle: "Relaywatch  ·  " + tr("\(count) 条未读", "\(count) unread"),
+      action: #selector(openWindow), keyEquivalent: "")
+    first.target = self
+    if !headlines.isEmpty {
+      menu.addItem(.separator())
+      for item in headlines.prefix(3) {
+        guard let text = item["title"], let key = item["id"] else { continue }
+        let row = menu.addItem(
+          withTitle: String(text.prefix(58)) + (text.count > 58 ? "…" : ""),
+          action: #selector(showEvent(_:)), keyEquivalent: "")
+        row.target = self
+        row.representedObject = key
+      }
+    }
+    menu.addItem(.separator())
+    menu.addItem(
+      withTitle: running ? tr("正在检查…", "Checking…") : tr("现在检查", "Refresh now"),
+      action: running ? nil : #selector(refresh), keyEquivalent: ""
+    ).target = self
+    menu.addItem(withTitle: tr("每周简报", "Weekly brief"), action: #selector(brief), keyEquivalent: "")
+      .target = self
+    menu.addItem(withTitle: tr("录入链接…", "Add link…"), action: #selector(addLink), keyEquivalent: "")
+      .target = self
+    menu.addItem(.separator())
+    menu.addItem(
+      withTitle: tr("退出 Relaywatch", "Quit Relaywatch"),
+      action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    statusItem.menu = menu
+    statusItem.button?.toolTip = first.title
+  }
+
+  @objc private func showEvent(_ sender: NSMenuItem) {
+    openWindow()
+    send("event", sender.representedObject as? String ?? "")
+  }
+  @objc private func settings() {
+    openWindow()
+    send("settings")
+  }
+  @objc private func brief() {
+    openWindow()
+    send("brief")
+  }
+  @objc private func addLink() {
+    openWindow()
+    send("add")
+  }
+  @objc private func search() {
+    openWindow()
+    send("search")
+  }
+
+  @objc private func checkIfDue() {
+    guard interval > 0, Date().timeIntervalSince(lastAttempt) >= Double(interval * 60) else {
+      return
+    }
+    refresh()
+  }
+
+  @objc private func refresh() {
+    guard ready, !running else { return }
+    guard !currentSources.isEmpty else {
+      send("empty")
+      if preview { failSmoke("No sources") }
+      return
+    }
+    lastAttempt = Date()
+    running = true
+    statusMenu()
+    send("busy")
+    let ids = currentSources
+    Task {
+      let results = await Collector.refresh(ids: ids)
+      self.running = false
+      self.statusMenu()
+      if self.preview {
+        for r in results { print("source", r.id, r.entries.count, r.error ?? "ok") }
+      }
+      self.send("results", self.json(results))
+    }
+  }
+
+  private func json<T: Encodable>(_ value: T) -> String {
+    guard let data = try? JSONEncoder().encode(value) else { return "[]" }
+    return String(decoding: data, as: UTF8.self)
+  }
+  private func send(_ type: String, _ payload: String = "") {
+    guard ready else { return }
+    web.callAsyncJavaScript(
+      "return window.relayReceive(type, payload)",
+      arguments: ["type": type, "payload": payload], in: nil, in: .page
+    ) { [weak self] result in
+      if case let .failure(error) = result {
+        if self?.preview == true { self?.failSmoke(String(describing: error)) }
+        NSLog("Relaywatch UI event failed: %@", type)
+      }
+    }
+  }
+
+  private func flush() {
+    guard !preview, let data = pendingState else { return }
+    do {
+      try FileManager.default.createDirectory(
+        at: stateFile.deletingLastPathComponent(), withIntermediateDirectories: true,
+        attributes: [.posixPermissions: 0o700])
+      try data.write(to: stateFile, options: .atomic)
+      pendingState = nil
+    } catch { send("storageError") }
+  }
+
+  func userContentController(
+    _ userContentController: WKUserContentController, didReceive msg: WKScriptMessage
+  ) {
+    guard msg.frameInfo.isMainFrame, msg.frameInfo.request.url?.isFileURL == true,
+      let dict = msg.body as? [String: Any], let name = dict["action"] as? String
+    else { return }
+    switch name {
+    case "ready":
+      ready = true
+      let state = preview ? nil : try? String(contentsOf: stateFile, encoding: .utf8)
+      var translation = "0"
+      if #available(macOS 15.0, *) { translation = "1" }
+      send(
+        "boot",
+        json([
+          "library": state ?? "{}", "sources": json(Collector.sources),
+          "lang": chinese ? "zh" : "en", "preview": preview ? "1" : "0", "translation": translation,
+        ]))
+    case "status":
+      currentSources = (dict["sources"] as? [String] ?? []).filter { id in
+        Collector.sources.contains { $0.id == id }
+      }
+      let requested = dict["interval"] as? Int ?? 120
+      interval = [0, 60, 120, 360, 720, 1440].contains(requested) ? requested : 120
+      count = dict["count"] as? Int ?? 0
+      headlines = dict["headlines"] as? [[String: String]] ?? []
+      let next = dict["lang"] as? Int == 0
+      if next != chinese {
+        chinese = next
+        buildMenus()
+      } else {
+        statusMenu()
+      }
+    case "save":
+      guard !preview, let value = dict["data"] as? String else { return }
+      pendingState = value.data(using: .utf8)
+      saveTask?.cancel()
+      let task = DispatchWorkItem { [weak self] in self?.flush() }
+      saveTask = task
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.22, execute: task)
+    case "refresh": refresh()
+    case "translate":
+      guard #available(macOS 15.0, *), translator == nil,
+        let id = dict["id"] as? String, let title = dict["title"] as? String,
+        let summary = dict["summary"] as? String, let lang = dict["lang"] as? Int
+      else {
+        send("translationFailed")
+        return
+      }
+      let view = TranslateEntry(title: title, excerpt: summary, toEnglish: lang == 1) {
+        [weak self] name, body in
+        guard let self else { return }
+        self.translator?.removeFromSuperview()
+        self.translator = nil
+        guard let name, let body else {
+          self.send("translationFailed")
+          return
+        }
+        self.send(
+          "translation",
+          self.json(["id": id, "title": name, "summary": body, "lang": String(lang)]))
+      }
+      let host = NSHostingView(rootView: view)
+      host.frame = NSRect(x: 0, y: 0, width: 1, height: 1)
+      self.translator = host
+      web.addSubview(host)
+    case "open":
+      guard let raw = dict["url"] as? String, let url = URL(string: raw), url.scheme == "https",
+        url.host != nil, url.user == nil, url.password == nil, !preview
+      else { return }
+      NSWorkspace.shared.open(url)
+    case "export":
+      guard let content = dict["text"] as? String, !preview else { return }
+      let panel = NSSavePanel()
+      panel.nameFieldStringValue =
+        "Relaywatch-" + String(ISO8601DateFormatter().string(from: Date()).prefix(10)) + ".md"
+      panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+      panel.beginSheetModal(for: window) { [weak self] reply in
+        guard reply == .OK, let url = panel.url else { return }
+        do {
+          try content.write(to: url, atomically: true, encoding: .utf8)
+          self?.send("exported")
+        } catch { self?.send("exportError") }
+      }
+    case "snapshot" where preview: capture(dict["lang"] as? String ?? "zh")
+    case "failed" where preview: failSmoke(dict["message"] as? String ?? "UI assertion failed")
+    default: break
+    }
+  }
+  func webView(
+    _ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+    decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
+  ) {
+    let ok =
+      action.request.url?.standardizedFileURL
+      == webRoot.appendingPathComponent("index.html").standardizedFileURL
+    decisionHandler(ok ? .allow : .cancel)
+  }
+
+  private func failSmoke(_ message: String) -> Never {
+    FileHandle.standardError.write(Data(("Smoke test: " + message + "\n").utf8))
+    exit(1)
+  }
+  private func capture(_ lang: String) {
+    let folder = URL(
+      fileURLWithPath: ProcessInfo.processInfo.environment["RELAYWATCH_SCREENSHOTS"]
+        ?? ".build/screens")
+    guard lang == "zh" || lang == "en" else { failSmoke("Invalid screenshot name") }
+    web.takeSnapshot(with: nil) { [self] image, error in
+      do {
+        guard let tiff = image?.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+          let png = rep.representation(using: .png, properties: [:])
+        else { failSmoke(error?.localizedDescription ?? "No screenshot") }
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try png.write(to: folder.appendingPathComponent("app-\(lang).png"))
+        if lang == "zh" {
+          send("nextScreenshot")
+        } else {
+          print("Relaywatch native smoke passed")
+          exit(0)
+        }
+      } catch { failSmoke(error.localizedDescription) }
+    }
+  }
+}
