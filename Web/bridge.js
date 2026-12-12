@@ -214,7 +214,7 @@ if (native) post("ready");
 else {
   let library = "{}";
   try {
-    library = localStorage.getItem("relaywatch-v1") || "{}";
+    library = localStorage.getItem("ai-product-radar-v1") || localStorage.getItem("relaywatch-v1") || "{}";
   } catch {}
   restoreState(library, currentLocale());
   render();

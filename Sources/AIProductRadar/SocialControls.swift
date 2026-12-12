@@ -1,5 +1,5 @@
 import AppKit
-import RelayCore
+import RadarCore
 
 /// No private subscription URL, fingerprint or API credentials cross this boundary.
 struct SourceDisplay: Encodable {

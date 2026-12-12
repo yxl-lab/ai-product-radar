@@ -1,5 +1,5 @@
 import AppKit
-import RelayCore
+import RadarCore
 import SwiftUI
 import Translation
 import UniformTypeIdentifiers
@@ -32,11 +32,11 @@ private struct TranslateEntry: View {
 
 @main
 @MainActor
-final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler
+final class RadarApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler
 {
   static func main() {
     let app = NSApplication.shared
-    let delegate = RelayApp()
+    let delegate = RadarApp()
     app.delegate = delegate
     app.setActivationPolicy(.regular)
     withExtendedLifetime(delegate) { app.run() }
@@ -76,10 +76,13 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     return URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent(
       "Web")
   }
-  private var stateFile: URL {
-    FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("Relaywatch").appendingPathComponent("library.json")
-  }
+  // Resolve once for library, cursors and subscriptions. Keep an existing install
+  // in place rather than splitting a library or touching any secrets on upgrade.
+  private lazy var stateFile: URL = {
+    let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    return RadarLibrary.directory(in: base).appendingPathComponent("library.json")
+  }()
+  private var productTitle: String { tr("AI 产品雷达", "AI Product Radar") }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     let config = WKWebViewConfiguration()
@@ -94,7 +97,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
       contentRect: NSRect(origin: .zero, size: size),
       styleMask: [.titled, .closable, .resizable, .miniaturizable],
       backing: .buffered, defer: false)
-    window.title = "Relaywatch"
+    window.title = productTitle
     window.contentMinSize = NSSize(width: 820, height: 540)
     window.isReleasedWhenClosed = false
     window.contentView = web
@@ -111,8 +114,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     } else {
       window.setFrameAutosaveName("Relaywatch.main")
       statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-      statusItem.button?.image = NSImage(
-        systemSymbolName: "dot.radiowaves.left.and.right", accessibilityDescription: "Relaywatch")
+      statusItem.button?.image = RadarBrand.menuIcon()
       statusItem.button?.imagePosition = .imageLeading
       buildMenus()
       openWindow()
@@ -155,18 +157,20 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
       item.submenu = group
       return group
     }
-    let app = add("Relaywatch")
+    window.title = productTitle
+    statusItem.button?.setAccessibilityLabel(productTitle)
+    let app = add(productTitle)
     app.addItem(
-      withTitle: tr("关于 Relaywatch", "About Relaywatch"),
-      action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+      withTitle: tr("关于 AI 产品雷达", "About AI Product Radar"),
+      action: #selector(about), keyEquivalent: "").target = self
     app.addItem(withTitle: tr("设置…", "Settings…"), action: #selector(settings), keyEquivalent: ",")
       .target = self
     app.addItem(.separator())
     app.addItem(
-      withTitle: tr("隐藏 Relaywatch", "Hide Relaywatch"), action: #selector(NSApplication.hide(_:)),
+      withTitle: tr("隐藏 AI 产品雷达", "Hide AI Product Radar"), action: #selector(NSApplication.hide(_:)),
       keyEquivalent: "h")
     app.addItem(
-      withTitle: tr("退出 Relaywatch", "Quit Relaywatch"),
+      withTitle: tr("退出 AI 产品雷达", "Quit AI Product Radar"),
       action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     let file = add(tr("文件", "File"))
     file.addItem(
@@ -196,9 +200,14 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
       withTitle: tr("最小化", "Minimize"), action: #selector(NSWindow.performMiniaturize(_:)),
       keyEquivalent: "m")
     win.addItem(
-      withTitle: tr("显示主窗口", "Show Relaywatch"), action: #selector(openWindow), keyEquivalent: "0"
+      withTitle: tr("显示主窗口", "Show AI Product Radar"), action: #selector(openWindow), keyEquivalent: "0"
     ).target = self
+    let help = add(tr("帮助", "Help"))
+    help.addItem(withTitle: tr("产品官网", "Product website"), action: #selector(website), keyEquivalent: "").target = self
+    help.addItem(withTitle: tr("使用指南", "User guide"), action: #selector(guide), keyEquivalent: "?").target = self
+    help.addItem(withTitle: tr("版本记录", "Release notes"), action: #selector(releases), keyEquivalent: "").target = self
     NSApp.mainMenu = menu
+    NSApp.helpMenu = help
     statusMenu()
   }
 
@@ -206,7 +215,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     guard !preview else { return }
     let menu = NSMenu()
     let first = menu.addItem(
-      withTitle: "Relaywatch  ·  " + tr("\(count) 条未读", "\(count) unread"),
+      withTitle: productTitle + "  ·  " + tr("\(count) 条未读", "\(count) unread"),
       action: #selector(openWindow), keyEquivalent: "")
     first.target = self
     if !headlines.isEmpty {
@@ -227,14 +236,41 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     ).target = self
     menu.addItem(withTitle: tr("每周简报", "Weekly brief"), action: #selector(brief), keyEquivalent: "")
       .target = self
+    menu.addItem(withTitle: tr("社交订阅…", "Social feeds…"), action: #selector(openSocial), keyEquivalent: "")
+      .target = self
     menu.addItem(withTitle: tr("录入链接…", "Add link…"), action: #selector(addLink), keyEquivalent: "")
       .target = self
     menu.addItem(.separator())
     menu.addItem(
-      withTitle: tr("退出 Relaywatch", "Quit Relaywatch"),
+      withTitle: tr("退出 AI 产品雷达", "Quit AI Product Radar"),
       action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     statusItem.menu = menu
     statusItem.button?.toolTip = first.title
+  }
+
+  @objc private func about() {
+    let text = tr("AI 编程与办公产品监测台", "Track AI coding and productivity tools.")
+    let style = NSMutableParagraphStyle()
+    style.alignment = .center
+    let credits = NSAttributedString(string: text, attributes: [
+      .font: NSFont.systemFont(ofSize: 12),
+      .foregroundColor: NSColor.secondaryLabelColor, .paragraphStyle: style
+    ])
+    NSApp.orderFrontStandardAboutPanel(options: [
+      .applicationName: productTitle, .credits: credits, .applicationIcon: NSApp.applicationIconImage as Any
+    ])
+  }
+
+  @objc private func website() {
+    NSWorkspace.shared.open(URL(string: RadarBrand.site + tr("?lang=zh-CN", "?lang=en"))!)
+  }
+
+  @objc private func guide() {
+    NSWorkspace.shared.open(URL(string: RadarBrand.github + tr("/blob/main/README.zh-CN.md", "#readme"))!)
+  }
+
+  @objc private func releases() {
+    NSWorkspace.shared.open(URL(string: RadarBrand.github + "/releases")!)
   }
 
   @objc private func showEvent(_ sender: NSMenuItem) {
@@ -366,7 +402,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
     ) { [weak self] result in
       if case let .failure(error) = result {
         if self?.preview == true { self?.failSmoke(String(describing: error)) }
-        NSLog("Relaywatch UI event failed: %@", type)
+        NSLog("AI Product Radar UI event failed: %@", type)
       }
     }
   }
@@ -466,7 +502,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
       guard let content = dict["text"] as? String, !preview else { return }
       let panel = NSSavePanel()
       panel.nameFieldStringValue =
-        "Relaywatch-" + String(ISO8601DateFormatter().string(from: Date()).prefix(10)) + ".md"
+        "AI-Product-Radar-" + RadarBrand.localDate() + ".md"
       panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
       panel.beginSheetModal(for: window) { [weak self] reply in
         guard reply == .OK, let url = panel.url else { return }
@@ -496,7 +532,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
   }
   private func capture(_ lang: String) {
     let folder = URL(
-      fileURLWithPath: ProcessInfo.processInfo.environment["RELAYWATCH_SCREENSHOTS"]
+      fileURLWithPath: ProcessInfo.processInfo.environment["AI_PRODUCT_RADAR_SCREENSHOTS"]
         ?? ".build/screens")
     let stages = ["zh", "en", "social-zh", "social-en"]
     guard let index = stages.firstIndex(of: lang) else { failSmoke("Invalid screenshot name") }
@@ -511,7 +547,7 @@ final class RelayApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKS
         if index + 1 < stages.count {
           send("nextScreenshot", stages[index + 1])
         } else {
-          print("Relaywatch native smoke passed")
+          print("AI Product Radar native smoke passed")
           exit(0)
         }
       } catch { failSmoke(error.localizedDescription) }

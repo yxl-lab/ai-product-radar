@@ -1,5 +1,6 @@
 const reportLangs = () => (s.reportLang === "both" ? [0, 1] : [Number(s.reportLang)]);
 const reportTitle = ["AI 编程与办公周报", "AI coding & productivity brief"];
+const publisher = (lang) => lang ? "AI Product Radar" : "AI Product Radar · AI 产品雷达";
 const selected = () => s.week.map(id).filter(Boolean);
 const reportPicker = () =>
   pick(
@@ -46,7 +47,7 @@ function report() {
   const items = selected();
   function edition(l) {
     const { period, note, sections } = narrative(l);
-    return `<section class="edition" lang="${locale(l)}"><div class="period">${period}</div><h2>${reportTitle[l]}</h2>
+    return `<section class="edition" lang="${locale(l)}"><div class="period"><img src="brand.png" alt="" width="24" height="24">${publisher(l)} <span>${period}</span></div><h2>${reportTitle[l]}</h2>
   <p class="hint">${note}</p>
   ${sections
     .map(
@@ -64,7 +65,7 @@ function report() {
     )
     .join("")}</section>`;
   }
-  return `<div class="scroll full"><div class="page report"><div class="spread row"><h1>${ui("每周简报", "Weekly brief")} <span>${items.length}</span></h1><div class="row">${reportPicker()}${items.length ? btn("download", "file-down", ui("导出 Markdown", "Export Markdown"), "primary") : ""}</div></div>
+  return `<div class="scroll full"><div class="page report"><div class="spread row mast"><h1>${sym("newspaper")}${ui("每周简报", "Weekly brief")} <span>${items.length}</span></h1><div class="row">${reportPicker()}${items.length ? btn("download", "file-down", ui("导出 Markdown", "Export Markdown"), "primary") : ""}</div></div>
  <div class="row spread hint">${ui("手选草稿 · 不包含私人备注", "Curated draft · Private notes excluded")}<div class="row">${btn("suggest", "sparkles", ui("补充近 7 天精选", "Add weekly picks"), "plain")}${items.length ? btn("resetWeek", null, ui("清空草稿", "Clear draft")) : ""}</div></div>
  ${items.length ? reportLangs().map(edition).join("") : `<div class="empty">${sym("newspaper")}${ui("在收件箱选择「加入周报」，或自动选取最近 7 天的 5 条动态。", "Select Add to brief in the inbox or start with up to five picks from the last seven days.")}${btn("page:feed", "inbox", ui("查看动态", "Browse inbox"))}</div>`}</div></div>`;
 }
@@ -93,6 +94,7 @@ function markdown() {
       const { period, note, sections } = narrative(l);
       return [
         `# ${reportTitle[l]} · ${period}`,
+        `**${publisher(l)}**`,
         note,
         ...sections.map(({ e, date, title, summary, test, credit, flag }) =>
           [
@@ -117,7 +119,10 @@ function download() {
   const a = document.createElement("a"),
     href = URL.createObjectURL(new Blob([text], { type: "text/markdown;charset=utf-8" }));
   a.href = href;
-  a.download = "Relaywatch.md";
+  const today = new Date();
+  const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()]
+    .map((v) => String(v).padStart(2, "0")).join("-");
+  a.download = `AI-Product-Radar-${date}.md`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(href), 3000);
 }

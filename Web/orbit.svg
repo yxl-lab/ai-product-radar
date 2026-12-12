@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280" fill="none">
+  <defs>
+    <linearGradient id="beam" x1="95" y1="-65" x2="-40" y2="-65" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f26135" stop-opacity=".52"/><stop offset="1" stop-color="#ffaa65" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="fade" cx="50%" cy="50%" r="50%">
+      <stop stop-color="white"/><stop offset=".65" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="field"><circle cx="185" cy="140" r="175" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#field)">
+    <g transform="translate(185 140)" stroke="#f78349" stroke-width="1">
+      <g stroke-opacity=".42">
+        <path d="M-166 0H166M0-166V166M-117-117l234 234m-234 0 234-234"/>
+        <circle r="28"/><circle r="57"/><circle r="86"/><circle r="115"/><circle r="144"/>
+      </g>
+      <circle r="118" stroke-dasharray="1 6.414" stroke-width="5" stroke-opacity=".52"/>
+      <circle r="58" stroke-dasharray="1 5.07" stroke-width="2" stroke-opacity=".68"/>
+      <path d="M0 0 130-130a184 184 0 0 0-207-37Z" fill="url(#beam)" stroke="none"/>
+      <path d="M0 0 130-130" stroke="#ed6229" stroke-width="1.6"/>
+    </g>
+    <circle cx="185" cy="140" r="5" fill="#f26135"/>
+    <g fill="#f78245">
+      <circle cx="137" cy="107" r="4"/>
+      <circle cx="262" cy="178" r="4"/>
+      <circle cx="73" cy="158" r="3"/>
+      <circle cx="166" cy="222" r="3"/>
+    </g>
+    <g transform="translate(244 81)">
+      <circle r="16" fill="#ff814d" fill-opacity=".15"/><circle r="11" stroke="#ff8247"/><circle r="6" fill="#ff8247"/>
+    </g>
+  </g>
+</svg>

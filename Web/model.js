@@ -102,7 +102,7 @@ function write() {
   if (native) post("save", { data });
   else
     try {
-      localStorage.setItem("relaywatch-v1", data);
+      localStorage.setItem("ai-product-radar-v1", data);
     } catch {
       notify(ui("保存失败", "Unable to save"));
     }

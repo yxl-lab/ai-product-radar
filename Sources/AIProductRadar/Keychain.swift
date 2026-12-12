@@ -1,8 +1,9 @@
 import Foundation
-import RelayCore
+import RadarCore
 import Security
 
 struct SocialKeychain: SocialSecrets {
+    // The service name is a persistence key shared with versions 0.1 and 0.2.
     private func query(_ key: String) -> [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: "io.github.yxl-lab.Relaywatch.social",
@@ -36,10 +37,12 @@ struct SocialKeychain: SocialSecrets {
             return
         }
         let data = Data(value.utf8)
-        var status = SecItemUpdate(lookup as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        let label = "AI Product Radar · " + (key == "x-api-bearer" ? "X API" : "RSS")
+        let updates: [String: Any] = [kSecValueData as String: data, kSecAttrLabel as String: label]
+        var status = SecItemUpdate(lookup as CFDictionary, updates as CFDictionary)
         if status == errSecItemNotFound {
             lookup[kSecValueData as String] = data
-            lookup[kSecAttrLabel as String] = "Relaywatch · " + (key == "x-api-bearer" ? "X API" : "RSS")
+            lookup[kSecAttrLabel as String] = label
             status = SecItemAdd(lookup as CFDictionary, nil)
         }
         guard status == errSecSuccess else { throw SocialError("keychain") }

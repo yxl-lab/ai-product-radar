@@ -19,13 +19,15 @@ function coverage() {
     })
     .join("");
   return `<div class="row spread hint"><b>${counts()}</b>${btn("refresh", "refresh-cw", busy ? ui("正在检查", "Checking") : ui("现在检查", "Check now"), busy ? "busy" : "primary")}</div>
- <p class="meta">${ui("检查失败时保留上次成功的数据。每个来源每次最多收录 20 条，匹配数为本次解析结果，不是新增条数。", "Failed checks keep previous results. Each source returns at most 20 matches per check, including previously seen items.")}</p>${items}`;
+ <p class="meta">${ui("检查失败时保留上次成功的数据。每个来源每次最多收录 20 条，匹配数为本次解析结果，不是新增条数。", "Failed checks keep previous results. Each source returns at most 20 matches per check, including previously seen items.")}</p><div class="directory">${items}</div>`;
 }
 function listing() {
   const { list, priority } = rows(),
     l = content();
   const index = list.findIndex((e) => e.id === view.selected);
   if (index < 0) view.selected = list[0]?.id || "";
+  view.position = Math.max(0, index) + 1;
+  view.total = list.length;
   const dates = [
     ["1", ui("今天", "Today")],
     ["7", ui("近 7 天", "7 days")],
@@ -39,14 +41,14 @@ function listing() {
     .slice(0, size)
     .map((e, i) => {
       let group = "";
-      if (i === 0 && priority > 0) group = `${sym("sparkles")}${ui("优先阅读", "Priority reads")}`;
-      if (i === priority) group = ui("按发布日期", "By date");
+      if (i === 0 && priority > 0) group = `${sym("radar")}${ui("优先阅读", "Priority reads")}`;
+      if (i === priority) group = sym("clock-3") + ui("按发布日期", "By date");
       return `${group ? `<div class="group">${group}</div>` : ""}
    <button data-act="event:${e.id}" class="event ${e.id === view.selected ? "current" : ""}" aria-current="${e.id === view.selected}">
     <div class="byline">${logo(e.product)}<b>${name(e.product, l)}</b>${pill(e)}
     <small>${s.week.includes(e.id) ? sym("file-check") : ""}${s.saved.includes(e.id) ? sym("bookmark") : ""}${dayLabel(e)}</small></div>
     <div class="headline">${unread(e) ? '<i class="dot"></i>' : ""}${escape(reading(e).title)}</div>
-    <div class="under">${escape(sourceName(e))}${e.author ? " · " + escape(e.author) : ""}${e.revised ? ui(" · 已修订", " · Revised") : ""}</div>
+    <div class="under">${sym(e.manual ? "link" : sourceFor(e)?.kind ? "messages-square" : "rss")}${escape(sourceName(e))}${e.author ? " · " + escape(e.author) : ""}${e.revised ? ui(" · 已修订", " · Revised") : ""}</div>
    </button>`;
     })
     .join("");
@@ -86,7 +88,7 @@ function excerpt(text) {
 function article() {
   const e = id(view.selected);
   if (!e)
-    return `<section id="article" class="empty"><div class="quiet">${sym("book-open")}${ui("选择一条动态查看详情", "Select an update to read")}</div>
+    return `<section id="article" class="empty"><div class="quiet">${sym("radar")}${ui("选择一条动态查看详情", "Select an update to read")}</div>
  ${view.product ? url(products[view.product][4], ui("查看官方来源", "Visit official source")) : ""}
  ${btn("page:examples", "book-open", ui("浏览双语案例", "Explore the bilingual casebook"))}</section>`;
   const k = e.id,
@@ -109,7 +111,7 @@ function article() {
   );
   const origin = new URL(e.url).hostname;
   return `<section id="article"><div class="tools">
- <div class="widekeys">${iconBtn("prev", "chevron-up", ui("上一条", "Previous"))}${iconBtn("next", "chevron-down", ui("下一条", "Next"))}</div>
+ <div class="widekeys">${iconBtn("prev", "chevron-up", ui("上一条", "Previous"))}<span aria-hidden="true">${view.position} / ${view.total}</span>${iconBtn("next", "chevron-down", ui("下一条", "Next"))}</div>
  ${iconBtn("back", "arrow-left", ui("返回列表", "Back to list"), "back")}
  <div class="row">
  ${e.manual ? iconBtn("delete:" + k, "trash-2", ui("删除手动记录", "Delete manual entry")) : ""}
@@ -127,9 +129,9 @@ function article() {
      ? `<details class="translation"><summary>${ui("系统译文 · 查看原文", "System translation · View original")}</summary><p>${escape(e.title)}<br>${escape(e.summary)}</p></details>`
      : `<div class="translate">${canTranslate ? btn("translate:" + k, "languages", translating === k ? ui("正在翻译…", "Translating…") : originalLanguage(e) ? ui("翻译成中文", "Translate to Chinese") : ui("翻译成英文", "Translate to English"), "plain") : ""}</div>`
  }
- <div class="insight"><h3>${sym("lightbulb")}${ui("建议验证", "What to test")} · ${topic[s.lang]}</h3><p>${test[s.lang]}</p>
+ <div class="insight"><h3>${sym("radar")}${ui("建议验证", "What to test")} · ${topic[s.lang]}</h3><p>${test[s.lang]}</p>
  ${peer ? `<div class="action"><b>${ui("对照阅读", "Compare")}</b><button data-act="open:${peer.id}">${name(peer.product)} · ${escape(reading(peer).title)}</button></div>` : ""}</div>
- <section class="evidence"><h3>${ui("原始出处", "Source")}</h3>
+ <section class="evidence"><h3>${sym("link")}${ui("原始出处", "Source")}</h3>
  ${url(e.url, `<div class="srcico">${sym("file-text")}</div><span>${escape(sourceName(e))}<small>${escape(origin)} · ${dayLabel(e, s.lang, true)}</small></span>`, "source")}
  ${e.author ? `<button class="author" data-act="author:${k}">${sym("search")}${ui("署名", "Byline")} · ${escape(e.author)}</button>${btn("trackAuthor:" + k, s.authors.includes(bylineKey(e)) ? "check" : "plus", s.authors.includes(bylineKey(e)) ? ui("已关注署名", "Following byline") : ui("关注署名", "Follow byline"), "plain")}` : ""}</section>
  <section class="note"><h3>${sym("notebook-pen")}${ui("我的备注", "Private notes")}<small>${ui("仅保存在本机，不随周报导出", "Local only · Excluded from exports")}</small></h3>
@@ -150,8 +152,8 @@ function languagePicker() {
 }
 function examplePage() {
   const l = content();
-  return `<div class="scroll full"><div class="page">
- <div class="row spread"><h1>${ui("双语案例", "Bilingual casebook")}</h1>${languagePicker()}</div>
+  return `<div class="scroll full"><div class="page casebook">
+ <div class="row spread mast"><h1>${sym("book-open")}${ui("双语案例", "Bilingual casebook")}</h1>${languagePicker()}</div>
  <p class="hint">${ui("2026 年 12 月 7–12 日的精选档案与人工解读。案例不计入实时收件箱。", "Selected historical updates with editorial commentary, Dec 7–12, 2026. Excluded from the live inbox.")}</p>
  ${casebook
    .map(

@@ -11,7 +11,8 @@ let instance = 0;
 function logo(p) {
   const n = "prod" + ++instance + "-";
   const svg = brands[products[p][0]]
-    ?.replaceAll('id="', 'id="' + n)
+    ?.replace(' style="flex:none;line-height:1"', '')
+    .replaceAll('id="', 'id="' + n)
     .replaceAll("url(#", "url(#" + n)
     .replaceAll('href="#', 'href="#' + n);
   return `<span class="logo" aria-hidden="true">${svg || sym("zap")}</span>`;

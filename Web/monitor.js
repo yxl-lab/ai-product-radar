@@ -1,11 +1,12 @@
 function header() {
   document.documentElement.lang = s.lang ? "en" : "zh-CN";
-  document.title = ui("Relaywatch · 观澜", "Relaywatch");
+  document.title = ui("AI Product Radar · AI 产品雷达", "AI Product Radar");
+  const schedule = s.interval ? ui(`每 ${s.interval / 60} 小时检查`, `Every ${s.interval / 60}h`) : ui("仅手动", "Manual only");
   $("header").innerHTML =
-    `<div class="cap"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>${btn("add", "clipboard-plus", ui("录入链接", "Add link"), "plain quickadd")}${iconBtn("menu", "panel-left", ui("侧边栏", "Toggle sidebar"))}</div>
+    `<div class="cap"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><button class="cap-label" data-act="preferences" title="${ui("检查频率", "Check interval")}">${sym("clock-3")} ${schedule}</button>${iconBtn("menu", "panel-left", ui("侧边栏", "Toggle sidebar"))}</div>
  <div class="top"><div class="breadcrumb">${iconBtn("refresh", "refresh-cw", ui("刷新所有来源", "Refresh sources"), busy ? "busy" : "")}<button data-act="coverage">${busy ? ui("正在更新…", "Checking…") : s.lastCheck ? ui("上次检查 ", "Checked ") + new Date(s.lastCheck).toLocaleTimeString(locale(s.lang), { hour: "2-digit", minute: "2-digit" }) : ui("检查来源", "Check sources")}</button></div>
  <label id="find">${sym("search")}<input aria-label="${ui("搜索动态", "Search updates")}" id="query" value="${escape(view.q)}" placeholder="${ui("搜索产品、功能、发布人…", "Search products, features, authors…")}">${view.q ? iconBtn("clear", "x", ui("清空", "Clear")) : "<kbd>⌘ K</kbd>"}</label>
- <div class="lang">${seg(
+ <div class="lang"><button class="btn quickadd" data-act="add" title="${ui('录入链接','Add link')} · ⌘N">${sym("clipboard-plus")}${ui("录入链接", "Add link")}</button>${seg(
    "lang",
    [
      [0, "中"],
@@ -18,10 +19,11 @@ function sidebar() {
   const items = allFollowed(),
     pending = items.filter(unread).filter(inWeek).length;
   const line = (cmd, ic, txt, n, on) =>
-    `<button class="line ${on ? "chosen" : ""}" data-act="${cmd}">${ic}<span>${txt}</span>${n !== "" ? `<small>${n}</small>` : ""}</button>`;
+    `<button class="line ${on ? "chosen" : ""}" data-act="${cmd}" aria-current="${on ? "page" : "false"}">${ic}<span>${txt}</span>${n !== "" ? `<small>${n}</small>` : ""}</button>`;
   const plain = view.page === "feed" && !view.area && !view.product;
+  const { ok, total, failed } = health();
   $("aside").innerHTML = `
- <div class="brand"><span class="appicon">${sym("radar")}</span>Relaywatch</div>
+ <div class="brand"><img src="brand.png" alt="" width="40" height="40"><div><b>AI Product Radar</b><small>${ui("AI 产品雷达", "AI coding & productivity")}</small></div></div>
  <nav>
  ${line("page:feed", sym("inbox"), ui("情报收件箱", "Inbox"), pending, plain)}
  ${line("page:saved", sym("bookmark"), ui("我的收藏", "Saved"), s.saved.length || "", view.page === "saved")}
@@ -53,7 +55,14 @@ function sidebar() {
    )
    .join("")}
  </nav><div class="foot">${line("page:sources", sym("radio-tower"), ui("信源与团队", "Sources & teams"), "", view.page === "sources")}
- <button data-act="coverage" class="offline ${health().total && health().ok === health().total ? "healthy" : ""}"><i></i>${counts()}</button></div>`;
+ <button data-act="coverage" class="offline ${total && ok === total ? "healthy" : ""}">
+  <span><i></i>${busy ? ui("正在检查…", "Checking…") : counts()}${sym("chevron-right")}</span>
+  <svg aria-hidden="true" viewBox="0 0 200 3" preserveAspectRatio="none">
+    <rect width="200" height="3" rx="1.5" fill="currentColor" opacity=".16"/>
+    <rect width="${total ? 200 * ok / total : 0}" height="3" rx="1.5" fill="#22a37d"/>
+    <rect x="${total ? 200 * (1 - failed / total) : 200}" width="${total ? 200 * failed / total : 0}" height="3" rx="1.5" fill="#f99462"/>
+  </svg>
+ </button></div>`;
 }
 function sources() {
   let body;
@@ -86,7 +95,8 @@ function sources() {
  ${xSuggestions()}`;
 
   if (view.tab === "feeds") body = coverage();
-  return `<div class="scroll full"><div class="page"><div class="row spread"><h1>${ui("信源与团队", "Sources & teams")}</h1>
+  const standalone = view.tab === "social" || view.tab === "feeds";
+  return `<div class="scroll full"><div class="page sources"><div class="row spread mast"><h1>${sym("radio-tower")}${ui("信源与团队", "Sources & teams")}</h1>
  ${btn("socialAdd:wechat", "plus", ui("添加订阅", "Add subscription"), "primary")}</div>
  <div class="tabs big">${[
    ["social", ui("社交订阅", "Social feeds")],
@@ -95,5 +105,5 @@ function sources() {
    ["feeds", ui("接入情况", "Coverage")],
  ]
    .map(([v, t]) => `<button data-act="tab:${v}" aria-pressed="${v === view.tab}">${t}</button>`)
-   .join("")}</div>${body}</div></div>`;
+   .join("")}</div>${standalone ? body : `<div class="directory">${body}</div>`}</div></div>`;
 }

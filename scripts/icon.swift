@@ -37,16 +37,17 @@ func point(_ radius: CGFloat, _ degrees: CGFloat) -> CGPoint {
     return CGPoint(x: 512 + radius * cos(angle), y: 512 + radius * sin(angle))
 }
 
-func disk(_ r: CGFloat, _ at: CGPoint = center) -> CGPath {
-    CGPath(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r*2, height: r*2), transform: nil)
-}
-
-func render(_ dimension: Int) -> Data {
+func render(_ dimension: Int, fullBleed: Bool = false) -> Data {
     let scale = CGFloat(dimension) / 1024
     let c = CGContext(data: nil, width: dimension, height: dimension, bitsPerComponent: 8,
                       bytesPerRow: 0, space: space,
                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     c.scaleBy(x: scale, y: scale)
+    if fullBleed {
+        let factor: CGFloat = 1.202
+        c.translateBy(x: 512 * (1-factor), y: 512 * (1-factor))
+        c.scaleBy(x: factor, y: factor)
+    }
     c.setLineCap(.round)
     let compact = dimension <= 64
 
@@ -66,78 +67,77 @@ func render(_ dimension: Int) -> Data {
         c.restoreGState()
     }
 
-    func light(_ path: CGPath, at: CGPoint, tint: Int, radius: CGFloat, opacity: CGFloat) {
+    func glow(_ path: CGPath, at anchor: CGPoint, radius: CGFloat, hue: Int, alpha: CGFloat) {
         c.saveGState()
         c.addPath(path)
         c.clip()
-        let colors = [color(tint, opacity), color(tint, 0)]
-        let g = CGGradient(colorsSpace: space, colors: colors as CFArray, locations: nil)!
-        c.drawRadialGradient(g, startCenter: at, startRadius: 0,
-                             endCenter: at, endRadius: radius, options: [])
+        let colors = [color(hue, alpha), color(hue, alpha * 0.48), color(hue, 0)]
+        let gradient = CGGradient(colorsSpace: space, colors: colors as CFArray, locations: nil)!
+        c.drawRadialGradient(gradient, startCenter: anchor, startRadius: 0, endCenter: anchor,
+                             endRadius: radius, options: [])
         c.restoreGState()
     }
 
-    func ring(_ radius: CGFloat, _ width: CGFloat, _ paint: CGColor,
-              from start: CGFloat, to end: CGFloat) {
-        c.setLineWidth(width)
-        c.setStrokeColor(paint)
-        c.addArc(center: center, radius: radius, startAngle: start * .pi / 180,
-                 endAngle: end * .pi / 180, clockwise: false)
-        c.strokePath()
+    // A continuous apricot-to-coral tile. The thin rim and the highlights on
+    // the two foreground shapes disappear gracefully at menu and favicon sizes.
+    let plate = square(100)
+    let face = square(compact ? 100 : 106)
+    if !fullBleed {
+        c.saveGState()
+        c.setShadow(offset: CGSize(width: 0, height: -12 * scale), blur: 19 * scale,
+                    color: color(0x69230C, 0.27))
+        fill(plate, color(0xEC512A))
+        c.restoreGState()
     }
-
-    let plate = square(102)
-    let face = square(108)
-    c.saveGState()
-    c.setShadow(offset: CGSize(width: 0, height: -13*scale), blur: 23*scale, color: color(0x001B16, 0.26))
-    fill(plate, color(0x034A41))
-    c.restoreGState()
-    gradient(plate, [color(0x66DFBB), color(0x078777), color(0x004F49)],
-             from: CGPoint(x: 450, y: 925), to: CGPoint(x: 530, y: 115))
-    gradient(face, [color(0x14BF98), color(0x04826F), color(0x014742)],
-             from: CGPoint(x: 225, y: 910), to: CGPoint(x: 764, y: 128))
-    light(face, at: CGPoint(x: 270, y: 990), tint: 0x7BFFD7, radius: 540, opacity: 0.41)
-    light(face, at: CGPoint(x: 811, y: 192), tint: 0x00A597, radius: 510, opacity: 0.29)
+    gradient(plate, [color(0xFFF1D3),color(0xFFBB82),color(0xFE7043),color(0xFF8E8E)],
+             from: point(410, 96), to: point(418, -84))
+    gradient(face, [color(0xFFB34E),color(0xFF7725),color(0xFF4D1C),color(0xFB274B)],
+             from: CGPoint(x: 330, y: 953), to: CGPoint(x: 705, y: 114))
+    glow(face, at: CGPoint(x: 210, y: 956), radius: 483, hue: 0xFFF2A6, alpha: 0.74)
+    glow(face, at: CGPoint(x: 824, y: 770), radius: 425, hue: 0xFF5F35, alpha: 0.77)
+    glow(face, at: CGPoint(x: 110, y: 187), radius: 495, hue: 0xFFAE19, alpha: 0.59)
+    glow(face, at: CGPoint(x: 906, y: 136), radius: 397, hue: 0xFF7782, alpha: 0.66)
 
     if !compact {
-        for tick in 0..<60 where tick % 15 != 0 {
-            let a = CGFloat(tick * 6)
-            let major = tick % 5 == 0
-            c.setStrokeColor(color(0xE1FFF5, major ? 0.60 : 0.28))
-            c.setLineWidth(major ? 4 : 2.5)
-            c.move(to: point(major ? 336 : 342, a))
-            c.addLine(to: point(350, a))
-            c.strokePath()
-        }
+        // Soft edge reflections on the plate, not extra strokes in the mark.
+        glow(face, at: CGPoint(x: 478, y: 960), radius: 162, hue: 0xFFF0AF, alpha: 0.36)
+        glow(face, at: CGPoint(x: 923, y: 682), radius: 173, hue: 0xFFD9A2, alpha: 0.26)
+        glow(face, at: CGPoint(x: 120, y: 337), radius: 170, hue: 0xFFE58D, alpha: 0.26)
+        glow(face, at: CGPoint(x: 710, y: 54), radius: 256, hue: 0xFFAB99, alpha: 0.40)
     }
 
-    // The translucent scan fans out behind the bright edge.
-    let fan = CGMutablePath()
-    let ray: CGFloat = 43
-    fan.move(to: center)
-    fan.addArc(center: center, radius: 298, startAngle: -0.85,
-               endAngle: ray * .pi / 180, clockwise: false)
-    fan.closeSubpath()
-    gradient(fan, [color(0xC2FFF0, 0.62), color(0x75FCE9, 0.24), color(0x21E8CE, 0)],
-             from: center, to: point(300, ray - 90))
+    // The hole between the ends of the orbit points Northeast.
+    let curve = CGMutablePath()
+    curve.addArc(center: center, radius: 264, startAngle: 77 * .pi / 180, endAngle: 373 * .pi / 180, clockwise: false)
+    let orbit = curve.copy(strokingWithWidth: compact ? 92 : 78, lineCap: .round,
+                           lineJoin: .round, miterLimit: 2)
+    let pointer = CGMutablePath()
+    let axis: CGFloat = 45
+    pointer.move(to: point(354,axis))
+    pointer.addArc(center: center, radius: 79, startAngle: (axis+77) * .pi/180,
+                   endAngle: (axis+283) * .pi/180, clockwise: false)
+    pointer.closeSubpath()
 
-    c.saveGState()
-    c.setShadow(offset: CGSize(width: 0, height: -6 * scale), blur: 12 * scale, color: color(0x013731, 0.28))
-    let white = color(0xF5FFFD)
-    let mint = color(0xB8FFE5)
-    ring(295, compact ? 53 : 36, white, from: 61, to: 218)
-    ring(295, compact ? 53 : 36, white, from: 254, to: 383)
-    ring(172, compact ? 47 : 31, mint, from: 76, to: 140)
-    ring(172, compact ? 47 : 31, mint, from: 205, to: 372)
-    fill(disk(compact ? 38 : 32, point(172, 172)), white)
-    fill(disk(compact ? 42 : 36, point(295, 236)), mint)
-    c.setStrokeColor(white)
-    c.setLineWidth(compact ? 50 : 36)
-    c.move(to: center)
-    c.addLine(to: point(317, ray))
-    c.strokePath()
-    fill(disk(compact ? 68 : 55), white)
-    c.restoreGState()
+    for glyph in [orbit, pointer] {
+        c.saveGState()
+        c.setShadow(offset: CGSize(width: 2*scale, height: -14*scale), blur: 26*scale,
+                    color: color(0xA21E0B, 0.26))
+        fill(glyph, color(0xFFFFFF, compact ? 1 : 0.55))
+        c.restoreGState()
+        if !compact {
+            gradient(glyph, [color(0xFFFFFF), color(0xFFFFFF, 0.92), color(0xFFFAEE, 0.97),
+                             color(0xFFECD7,0.45), color(0xFFF6DD,0.92)],
+                     from: point(285, 106), to: point(329, -69))
+            c.saveGState()
+            c.addPath(glyph)
+            c.clip()
+            c.addPath(glyph)
+            c.setLineWidth(7)
+            c.setStrokeColor(color(0xFFFFFF, 0.80))
+            c.strokePath()
+            c.restoreGState()
+        }
+    }
 
     return NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!
 }
@@ -159,5 +159,5 @@ if output.pathExtension == "iconset" {
         }
     }
 } else {
-    try render(pixelSize).write(to: output, options: .atomic)
+    try render(pixelSize, fullBleed: true).write(to: output, options: .atomic)
 }

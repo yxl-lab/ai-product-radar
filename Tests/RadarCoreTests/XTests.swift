@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Testing) import RelayCore
+@_spi(Testing) import RadarCore
 
 /// Synthetic responses only. No keys, live X calls, or billable reads in CI.
 enum XTests {

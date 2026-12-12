@@ -5,35 +5,43 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Follow AI coding and productivity tools on your Mac. Collect release notes, X posts and WeChat articles, then export a weekly brief. Free, open source and bilingual.">
-  <meta property="og:title" content="Relaywatch · 观澜">
-  <meta property="og:description" content="One inbox for AI releases, X posts and WeChat articles. Free and open source for Mac.">
+  <meta property="og:title" content="AI Product Radar · AI 产品雷达">
+  <meta property="og:description" content="Monitor AI coding and productivity tools on Mac. Turn release notes, X posts and WeChat articles into a bilingual brief.">
+  <meta property="og:site_name" content="AI Product Radar">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://yxl-lab.github.io/Relaywatch/assets/app-en.png">
-  <meta property="og:image:alt" content="Relaywatch on macOS">
-  <meta property="og:url" content="https://yxl-lab.github.io/Relaywatch/">
-  <title>Relaywatch — AI product updates for Mac</title>
+  <meta property="og:image" content="https://yxl-lab.github.io/ai-product-radar/assets/og.png">
+  <meta property="og:image:alt" content="AI Product Radar on macOS">
+  <meta property="og:url" content="https://yxl-lab.github.io/ai-product-radar/">
+  <title>AI Product Radar — Track AI coding and productivity tools on Mac</title>
   <link rel="icon" type="image/png" href="assets/icon-small.png">
   <link rel="apple-touch-icon" href="assets/icon.png">
-  <link rel="canonical" href="https://yxl-lab.github.io/Relaywatch/">
-  <link rel="alternate" hreflang="zh-Hans" href="https://yxl-lab.github.io/Relaywatch/?lang=zh">
-  <link rel="alternate" hreflang="en" href="https://yxl-lab.github.io/Relaywatch/?lang=en">
-  <link rel="alternate" hreflang="x-default" href="https://yxl-lab.github.io/Relaywatch/">
+  <link rel="canonical" href="https://yxl-lab.github.io/ai-product-radar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://yxl-lab.github.io/ai-product-radar/?lang=zh">
+  <link rel="alternate" hreflang="en" href="https://yxl-lab.github.io/ai-product-radar/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://yxl-lab.github.io/ai-product-radar/">
+  <link rel="preload" href="assets/icon-small.png" as="image">
   <link rel="stylesheet" href="site.css">
-  <noscript><style>.controls, button.capture, .seascape, .feed-options { display: none }</style></noscript>
+  <noscript><style>.controls, button.capture, .feed-options, #sweep-toggle { display: none } .sweep { animation: none }</style></noscript>
   <script src="site.js"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "Relaywatch",
-      "alternateName": "观澜",
-      "softwareVersion": "0.2.0",
+      "name": "AI Product Radar",
+      "image": "https://yxl-lab.github.io/ai-product-radar/assets/og.png",
+      "screenshot": "https://yxl-lab.github.io/ai-product-radar/assets/app-en.png",
+      "license": "https://github.com/yxl-lab/ai-product-radar/blob/main/LICENSE",
+      "alternateName": "AI 产品雷达",
+      "softwareVersion": "0.3.0",
       "operatingSystem": "macOS 14+ (Apple silicon)",
       "applicationCategory": "BusinessApplication",
       "inLanguage": ["en", "zh-Hans"],
       "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-      "url": "https://yxl-lab.github.io/Relaywatch/",
-      "downloadUrl": "https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg"
+      "url": "https://yxl-lab.github.io/ai-product-radar/",
+      "downloadUrl": "https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg"
     }
   </script>
 </head>
@@ -47,12 +55,13 @@
 <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 15 6 6" /> <path d="m15 9 6-6" /> <path d="M21 16v5h-5" /> <path d="M21 8V3h-5" /> <path d="M3 16v5h5" /> <path d="m3 21 6-6" /> <path d="M3 8V3h5" /> <path d="M9 9 3 3" /></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
 <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol></svg>
+  <a class="skip" href="#overview"><span lang="en">Skip to content</span><span lang="zh-CN">跳至正文</span></a>
   <header class="top wrap">
-    <a href="#home" class="wordmark"><img src="assets/icon-small.png" alt="" width="46" height="46">Relaywatch<span lang="zh-CN">观澜</span></a>
+    <a href="#home" class="wordmark"><img src="assets/icon-small.png" alt="" width="46" height="46"><span class="english-name">AI Product Radar</span><span lang="zh-CN">AI 产品雷达</span></a>
     <nav aria-label="Menu" id="navigation">
+      <a href="#workflow"><span lang="en">Features</span><span lang="zh-CN">功能</span></a>
       <a href="#social"><span lang="en">Social feeds</span><span lang="zh-CN">社交订阅</span></a>
-      <a href="#workflow"><span lang="en">How it works</span><span lang="zh-CN">使用方式</span></a>
-      <a href="#sources"><span lang="en">Sources</span><span lang="zh-CN">监测范围</span></a>
+      <a href="#sources"><span lang="en">Coverage</span><span lang="zh-CN">监测范围</span></a>
       <a href="#install"><span lang="en">Install</span><span lang="zh-CN">安装指南</span></a>
       <a href="#faq"><span lang="en">FAQ</span><span lang="zh-CN">常见问题</span></a>
     </nav>
@@ -67,87 +76,79 @@
       </button>
     </div>
   </header>
-  <main>
+  <main id="overview">
     <section class="hero">
       <div class="intro wrap">
-        <a href="#social" class="announcement">
-          <b>v0.2.0</b>
-          <span lang="en">Follow X and WeChat automatically</span><span lang="zh-CN">自动订阅 X 和微信公众号</span>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
-        </a>
-        <h1><span lang="en">One inbox for <em>AI releases.</em></span><span lang="zh-CN">AI 产品动态，<em>一处读完。</em></span></h1>
-        <p lang="en">Track AI coding and productivity tools on your Mac. Read team posts alongside release notes and write a weekly brief.</p>
-        <p lang="zh-CN">在 Mac 上跟踪全球 AI 编程与办公产品。<br>把团队动态和版本更新整理成一份周报。</p>
-        <div class="buttons">
-          <a class="button download" href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg">
-            <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg><span lang="en">Download for Mac</span><span lang="zh-CN">下载 Mac 版</span>
+        <div class="pitch">
+          <a href="#social" class="announcement">
+            <b>v0.3.0</b>
+            <span lang="en">Follow X and WeChat feeds</span><span lang="zh-CN">支持 X 与微信公众号订阅</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
           </a>
-          <a class="button repository" href="https://github.com/yxl-lab/Relaywatch">
-            <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span lang="en">View on GitHub</span><span lang="zh-CN">查看 GitHub</span>
-          </a>
+          <h1><span lang="en">Keep AI updates<br><em>on your radar.</em></span><span lang="zh-CN">全球 AI 产品动态，<br><em>一站追踪。</em></span></h1>
+          <p lang="en">Track AI coding and productivity tools on your Mac. Collect release notes and team posts in one inbox, then turn your picks into a weekly brief.</p>
+          <p lang="zh-CN">在 Mac 上跟踪 AI 编程与办公产品。汇总版本更新、技术成果和团队动态，导出双语周报。</p>
+          <div class="buttons">
+            <a class="button download" href="https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg">
+              <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg><span lang="en">Download for Mac</span><span lang="zh-CN">下载 Mac 版</span>
+            </a>
+            <a class="button repository" href="https://github.com/yxl-lab/ai-product-radar">
+              <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span lang="en"><span class="long">View on </span>GitHub</span><span lang="zh-CN">查看 GitHub</span>
+            </a>
+          </div>
+          <div class="requirements">
+            <span>macOS 14+ &nbsp;·&nbsp; Apple silicon</span><span aria-hidden="true">·</span>
+            <a href="#install"><span lang="en">Install guide</span><span lang="zh-CN">安装须知</span></a>
+          </div>
         </div>
-        <div class="requirements"><span>macOS 14+ &nbsp;·&nbsp; Apple silicon</span><span aria-hidden="true">·</span>
-          <a href="#install"><span lang="en">First launch guide</span><span lang="zh-CN">首次安装须知</span></a>
+
+        <div class="radar">
+          <div class="instrument" aria-hidden="true">
+            <svg class="dial" viewBox="-270 -270 540 540" fill="none">
+              <defs>
+                <filter id="grain" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency=".87" numOctaves="2" stitchTiles="stitch"/>
+                  <feColorMatrix type="saturate" values="0"/>
+                </filter>
+              </defs>
+              <circle r="249" filter="url(#grain)" opacity=".085"/>
+              <g stroke="var(--ruling)" stroke-width="1.1">
+                <path d="M0-246V246M-246 0H246" opacity=".27"/>
+                <path d="M-172-172 172 172M172-172-172 172" stroke-dasharray="2 7" opacity=".35"/>
+                <circle r="190" opacity=".44"/>
+                <circle r="137" opacity=".5"/>
+                <circle r="84" opacity=".52"/>
+                <circle r="33" opacity=".42"/>
+              </g>
+              <g id="ticks"></g>
+              <g id="echoes"></g>
+            </svg>
+            <div class="sweep"></div>
+            <div class="axis"></div>
+          </div>
+          <a href="https://learn.chatgpt.com/docs/changelog" target="_blank" rel="noopener noreferrer" class="target codex"><i aria-hidden="true"></i><img src="assets/products/codex.svg" width="28" height="28" alt=""><span>Codex</span></a>
+          <a href="https://claude.com/changelog?product=claude-code" target="_blank" rel="noopener noreferrer" class="target claude"><i aria-hidden="true"></i><img src="assets/products/claudecode.svg" width="28" height="28" alt=""><span>Claude Code</span></a>
+          <a href="https://docs.qwenwork.cn/release-notes/desktop" target="_blank" rel="noopener noreferrer" class="target qwen"><i aria-hidden="true"></i><img src="assets/products/qwen.svg" width="28" height="28" alt=""><span><span lang="en">QwenWork</span><span lang="zh-CN">千问办公</span></span></a>
+          <a href="https://workspaceupdates.googleblog.com/" target="_blank" rel="noopener noreferrer" class="target gemini"><i aria-hidden="true"></i><img src="assets/products/gemini.svg" width="28" height="28" alt=""><span>Gemini</span></a>
+          <a href="https://grok.com/product/build/changelog" target="_blank" rel="noopener noreferrer" class="target grok"><i aria-hidden="true"></i><img src="assets/products/grok.svg" width="28" height="28" alt=""><span>Grok Build</span></a>
+          <button type="button" id="sweep-toggle" aria-label="Pause radar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 6v12M16 6v12"/><path class="play" d="M7 5v14l12-7z"/></svg>
+          </button>
         </div>
       </div>
+    </section>
+    <section id="workflow" class="reader wrap">
       <div class="stage">
-        <div class="seascape" aria-hidden="true">
-          <div class="orb"></div>
-          <canvas id="coast"></canvas>
-        </div>
         <button class="capture" type="button" aria-label="Enlarge app screenshot" id="screenshot">
-          <img alt="Relaywatch on macOS" width="1360" height="920" fetchpriority="high" id="preview">
+          <img alt="AI Product Radar on macOS" width="1360" height="920" fetchpriority="high" id="preview">
           <span class="zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
         </button>
-        <noscript><img src="assets/app-en.png" alt="Relaywatch on macOS" class="capture" width="1360" height="920"></noscript>
+        <noscript><img src="assets/app-en.png" alt="AI Product Radar on macOS" class="capture" width="1360" height="920"></noscript>
       </div>
-    </section>
-
-    <section id="social">
-      <div class="wrap feeds">
-        <div>
-          <h2><span lang="en">Follow X posts and WeChat articles.</span><span lang="zh-CN">自动收录 X 帖文和公众号文章。</span></h2>
-          <p lang="en">Relaywatch checks your subscriptions every two hours by default and filters out duplicates. Change the schedule, pause a feed or remove it at any time.</p>
-          <p lang="zh-CN">选好关注的团队，观澜默认每两小时检查一次新动态，自动去重。你可以调整检查频率，随时暂停或移除订阅。</p>
-          <div class="route">
-            <span lang="en">Sources &amp; teams → Social feeds → Add subscription</span>
-            <span lang="zh-CN">信源与团队 → 社交订阅 → 添加订阅</span>
-          </div>
-          <div class="feed-options" role="tablist" aria-label="Subscription methods">
-            <button type="button" role="tab" id="choose-preset" aria-selected="true" aria-controls="preset"><span lang="en">Presets</span><span lang="zh-CN">预设订阅</span></button>
-            <button type="button" role="tab" id="choose-feed" aria-selected="false" aria-controls="feed" tabindex="-1"><span lang="en">RSS / Atom</span><span lang="zh-CN">自定义订阅</span></button>
-            <button type="button" role="tab" id="choose-api" aria-selected="false" aria-controls="api" tabindex="-1">X API</button>
-          </div>
-          <div class="feed-help">
-            <div role="tabpanel" id="preset" aria-labelledby="choose-preset" tabindex="0">
-              <p lang="en">Try @OpenAIDevs on X or ByteDance’s engineering team on WeChat. Confirm the product and select “Add and check”. No URL or token required. Public feeds from XGo and Wechat2RSS may be delayed.</p>
-              <p lang="zh-CN">试试 X 上的 @OpenAIDevs 或微信公众号「字节跳动技术团队」。确认关联产品，点「添加并检查」即可，无需填写网址或令牌。XGo 和 Wechat2RSS 提供的公开订阅可能有延迟。</p>
-            </div>
-            <div role="tabpanel" id="feed" aria-labelledby="choose-feed" tabindex="0">
-              <p lang="en">Choose a product, name the feed and paste an RSS or Atom URL you have permission to use. Use HTTPS, or HTTP for local loopback only. Relaywatch stores the URL in macOS Keychain.</p>
-              <p lang="zh-CN">选择关联产品，填写名称，粘贴你有权使用的 RSS 或 Atom 订阅地址。支持 HTTPS，本机回环地址也可使用 HTTP。观澜将地址保存在 macOS 钥匙串中。</p>
-            </div>
-            <div role="tabpanel" id="api" aria-labelledby="choose-api" tabindex="0">
-              <p lang="en">Enter a public X handle and your own Bearer Token. Relaywatch saves the token in macOS Keychain. The first check runs immediately and may incur charges. Review <a href="https://docs.x.com/x-api/getting-started/pricing">X API pricing</a> before subscribing.</p>
-              <p lang="zh-CN">填写 X 公开账号名和你自己的 Bearer Token。令牌保存在 macOS 钥匙串中。添加后会立即检查，调用接口可能产生费用，请先查看 <a href="https://docs.x.com/x-api/getting-started/pricing">X API 计费说明</a>。</p>
-            </div>
-          </div>
-        </div>
-        <div class="feed-stage">
-          <button type="button" class="capture" id="feed-screenshot" aria-label="Enlarge social feeds screenshot">
-            <img id="feed-preview" alt="Social feed management in Relaywatch" width="1360" height="920" loading="lazy">
-            <span class="zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
-          </button>
-          <noscript><img src="assets/social-en.png" alt="Social feed management in Relaywatch" class="capture" width="1360" height="920"></noscript>
-        </div>
-      </div>
-    </section>
-
-    <section class="reader wrap" id="workflow">
       <div class="title">
-        <h2><span lang="en">From release notes<br>to a weekly brief.</span><span lang="zh-CN">从每日更新<br>到一份周报。</span></h2>
-        <p lang="en">A reading routine for product teams. Follow a shortlist of tools and keep the changes worth sharing.</p>
-        <p lang="zh-CN">为产品经理的日常调研而设计。选好关注的产品，把值得讨论的变化留给团队。</p>
+        <h2><span lang="en">From release notes to a weekly brief.</span><span lang="zh-CN">从每日更新到一份周报。</span></h2>
+        <p lang="en">Catch up on changes each morning and share the most useful updates with your team.</p>
+        <p lang="zh-CN">每天看最新变化，周会前就能和团队分享关键进展。</p>
       </div>
       <ol class="process">
         <li>
@@ -159,8 +160,8 @@
             <circle class="signal" cx="115" cy="48" r="4"/>
           </svg>
           <h3><span lang="en">Collect updates</span><span lang="zh-CN">自动收录动态</span></h3>
-          <p lang="en">Leave Relaywatch in the menu bar to check release notes, blogs and your social feeds. Filter by product or refresh before a meeting.</p>
-          <p lang="zh-CN">让观澜在菜单栏运行，定期检查版本日志、官方博客和已开启的社交订阅。按产品筛选，也可以在会前手动刷新。</p>
+          <p lang="en">Keep AI Product Radar in the menu bar to check release notes, blogs and your social feeds. Filter by product or refresh before a meeting.</p>
+          <p lang="zh-CN">让 AI 产品雷达在菜单栏运行，定期检查版本日志、官方博客和已开启的社交订阅。按产品筛选，也可以在会前手动刷新。</p>
         </li>
         <li>
           <svg class="diagram" viewBox="0 0 240 98" aria-hidden="true">
@@ -194,34 +195,75 @@
       </ol>
     </section>
 
+    <section id="social">
+      <div class="wrap feeds">
+        <div>
+          <h2><span lang="en">Follow X posts and WeChat articles.</span><span lang="zh-CN">自动收录 X 帖文和公众号文章。</span></h2>
+          <p lang="en">Choose from seven X feeds and five WeChat accounts. The app checks every two hours by default and removes duplicates. Change the schedule, pause a feed or remove it at any time.</p>
+          <p lang="zh-CN">内置 7 个 X 账号和 5 个公众号预设。添加后，AI 产品雷达默认每两小时检查一次新动态，自动去重。你可以调整检查频率，随时暂停或移除订阅。</p>
+          <div class="route">
+            <kbd>⌘J</kbd>
+            <span lang="en">Sources &amp; teams → Social feeds → Add subscription</span>
+            <span lang="zh-CN">信源与团队 → 社交订阅 → 添加订阅</span>
+          </div>
+          <div class="feed-options" role="tablist" aria-label="Subscription methods">
+            <button type="button" role="tab" id="choose-preset" aria-selected="true" aria-controls="preset"><span lang="en">Presets</span><span lang="zh-CN">预设订阅</span></button>
+            <button type="button" role="tab" id="choose-feed" aria-selected="false" aria-controls="feed" tabindex="-1"><span lang="en">RSS / Atom</span><span lang="zh-CN">自定义订阅</span></button>
+            <button type="button" role="tab" id="choose-api" aria-selected="false" aria-controls="api" tabindex="-1">X API</button>
+          </div>
+          <div class="feed-help">
+            <div role="tabpanel" id="preset" aria-labelledby="choose-preset" tabindex="0">
+              <p lang="en">Try @OpenAIDevs on X or ByteDance’s engineering team on WeChat. Confirm the product and select “Add and check”. No URL or token required. Public feeds from XGo and Wechat2RSS may be delayed.</p>
+              <p lang="zh-CN">试试 X 上的 @OpenAIDevs 或微信公众号「字节跳动技术团队」。确认关联产品，点「添加并检查」即可，无需填写网址或令牌。XGo 和 Wechat2RSS 提供的公开订阅可能有延迟。</p>
+            </div>
+            <div role="tabpanel" id="feed" aria-labelledby="choose-feed" tabindex="0">
+              <p lang="en">Choose a product, name the feed and paste an RSS or Atom URL you have permission to use. Use HTTPS, or HTTP for local loopback only. AI Product Radar stores the URL in macOS Keychain.</p>
+              <p lang="zh-CN">选择关联产品，填写名称，粘贴你有权使用的 RSS 或 Atom 订阅地址。支持 HTTPS，本机回环地址也可使用 HTTP。应用将地址保存在 macOS 钥匙串中。</p>
+            </div>
+            <div role="tabpanel" id="api" aria-labelledby="choose-api" tabindex="0">
+              <p lang="en">Enter a public X handle and your own Bearer Token. AI Product Radar saves the token in macOS Keychain. The first check runs immediately and may incur charges. Review <a href="https://docs.x.com/x-api/getting-started/pricing">X API pricing</a> before subscribing.</p>
+              <p lang="zh-CN">填写 X 公开账号名和你自己的 Bearer Token。令牌保存在 macOS 钥匙串中。添加后会立即检查，调用接口可能产生费用，请先查看 <a href="https://docs.x.com/x-api/getting-started/pricing">X API 计费说明</a>。</p>
+            </div>
+          </div>
+        </div>
+        <div class="feed-stage">
+          <button type="button" class="capture" id="feed-screenshot" aria-label="Enlarge social feeds screenshot">
+            <img id="feed-preview" alt="Social feed management in AI Product Radar" width="1360" height="920" loading="lazy">
+            <span class="zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+          </button>
+          <noscript><img src="assets/social-en.png" alt="Social feed management in AI Product Radar" class="capture" width="1360" height="920"></noscript>
+        </div>
+      </div>
+    </section>
+
     <section id="sources">
       <div class="wrap directory">
         <div>
-          <h2><span lang="en">Inside the watchlist.</span><span lang="zh-CN">在这里关注谁？</span></h2>
-          <p lang="en">Start with 23 built-in subscriptions across 15 products, then add your own <a href="#social">social feeds</a>. Select a product to see its public source.</p>
-          <p lang="zh-CN">内置 23 个订阅项，覆盖 15 款产品及平台。点击产品名查看公开信源，也可以另行添加<a href="#social">社交订阅</a>。</p>
+          <h2><span lang="en">15 products.<br>23 subscriptions.</span><span lang="zh-CN">15 款产品，<br>23 个内置订阅。</span></h2>
+          <p lang="en">Follow public sources and choose your own <a href="#social">social feeds</a>. Select a product to see its public source.</p>
+          <p lang="zh-CN">覆盖国内外 AI 编程与办公产品。点击产品名查看公开信源，也可以另行添加<a href="#social">社交订阅</a>。</p>
         </div>
         <div>
           <h3><span lang="en">AI coding</span><span lang="zh-CN">AI 编程</span></h3>
           <div class="directory-list">
-            <a href="https://learn.chatgpt.com/docs/changelog">Codex</a>
-            <a href="https://claude.com/changelog?product=claude-code">Claude Code</a>
-            <a href="https://grok.com/product/build/changelog">Grok Build</a>
-            <a href="https://bolt.new/blog/category/product">Bolt.new</a>
-            <a href="https://changelog.qoder.com/app">Qoder</a>
-            <a href="https://github.com/QwenLM/qwen-code/releases">Qwen Code</a>
-            <a href="https://forum.trae.cn/">TRAE</a>
-            <a href="https://github.blog/changelog/">GitHub Copilot</a>
+            <a href="https://learn.chatgpt.com/docs/changelog" target="_blank" rel="noopener noreferrer"><img src="assets/products/codex.svg" width="28" height="28" alt=""><span>Codex</span></a>
+            <a href="https://claude.com/changelog?product=claude-code" target="_blank" rel="noopener noreferrer"><img src="assets/products/claudecode.svg" width="28" height="28" alt=""><span>Claude Code</span></a>
+            <a href="https://grok.com/product/build/changelog" target="_blank" rel="noopener noreferrer"><img src="assets/products/grok.svg" width="28" height="28" alt=""><span>Grok Build</span></a>
+            <a href="https://bolt.new/blog/category/product" target="_blank" rel="noopener noreferrer"><img src="assets/products/bolt.svg" width="28" height="28" alt=""><span>Bolt.new</span></a>
+            <a href="https://changelog.qoder.com/app" target="_blank" rel="noopener noreferrer"><img src="assets/products/qoder.svg" width="28" height="28" alt=""><span>Qoder</span></a>
+            <a href="https://github.com/QwenLM/qwen-code/releases" target="_blank" rel="noopener noreferrer"><img src="assets/products/qwen.svg" width="28" height="28" alt=""><span>Qwen Code</span></a>
+            <a href="https://forum.trae.cn/" target="_blank" rel="noopener noreferrer"><img src="assets/products/trae.svg" width="28" height="28" alt=""><span>TRAE</span></a>
+            <a href="https://github.blog/changelog/" target="_blank" rel="noopener noreferrer"><img src="assets/products/githubcopilot.svg" width="28" height="28" alt=""><span>GitHub Copilot</span></a>
           </div>
           <h3><span lang="en">Productivity &amp; platforms</span><span lang="zh-CN">AI 办公与开发平台</span></h3>
           <div class="directory-list">
-            <a href="https://docs.qwenwork.cn/release-notes/desktop"><span lang="en">QwenWork</span><span lang="zh-CN">千问办公</span></a>
-            <a href="https://grok.com/product/bot/changelog">Grok Bot</a>
-            <a href="https://claude.com/changelog">Claude Cowork</a>
-            <a href="https://workspaceupdates.googleblog.com/">Gemini</a>
-            <a href="https://wukong.dingtalk.com/docs/changelog/"><span lang="en">Wukong</span><span lang="zh-CN">钉钉悟空</span></a>
-            <a href="https://www.bytedance.com/newsroom?locale=zh"><span lang="en">Doubao Work</span><span lang="zh-CN">豆包工作</span></a>
-            <a href="https://claude.com/changelog">Claude Platform</a>
+            <a href="https://docs.qwenwork.cn/release-notes/desktop" target="_blank" rel="noopener noreferrer"><img src="assets/products/qwen.svg" width="28" height="28" alt=""><span><span lang="en">QwenWork</span><span lang="zh-CN">千问办公</span></span></a>
+            <a href="https://grok.com/product/bot/changelog" target="_blank" rel="noopener noreferrer"><img src="assets/products/grokbot.svg" width="28" height="28" alt=""><span>Grok Bot</span></a>
+            <a href="https://claude.com/changelog" target="_blank" rel="noopener noreferrer"><img src="assets/products/claude.svg" width="28" height="28" alt=""><span>Claude Cowork</span></a>
+            <a href="https://workspaceupdates.googleblog.com/" target="_blank" rel="noopener noreferrer"><img src="assets/products/gemini.svg" width="28" height="28" alt=""><span>Gemini</span></a>
+            <a href="https://wukong.dingtalk.com/docs/changelog/" target="_blank" rel="noopener noreferrer"><img src="assets/products/alibaba.svg" width="28" height="28" alt=""><span><span lang="en">Wukong</span><span lang="zh-CN">钉钉悟空</span></span></a>
+            <a href="https://www.bytedance.com/newsroom?locale=zh" target="_blank" rel="noopener noreferrer"><img src="assets/products/doubao.svg" width="28" height="28" alt=""><span><span lang="en">Doubao Work</span><span lang="zh-CN">豆包工作</span></span></a>
+            <a href="https://claude.com/changelog" target="_blank" rel="noopener noreferrer"><img src="assets/products/claude.svg" width="28" height="28" alt=""><span>Claude Platform</span></a>
           </div>
           <p lang="en">Some products share a feed. The built-in subscriptions use 21 distinct URLs. Wukong tracks page revisions and Doubao Work uses the ByteDance newsroom.</p>
           <p lang="zh-CN">部分产品共用发布渠道，内置订阅来自 21 个不同地址。悟空跟踪日志页面变动，豆包工作取自字节跳动新闻中心。</p>
@@ -232,18 +274,18 @@
     <section id="install" class="wrap setup">
       <div>
         <div class="app"><img src="assets/icon-small.png" alt="" width="94" height="94"></div>
-        <h2><span lang="en">Get Relaywatch.</span><span lang="zh-CN">在 Mac 上使用。</span></h2>
-        <p>v0.2.0 &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple silicon</p>
-        <a class="button download" href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg">
+        <h2><span lang="en">Get AI Product Radar.</span><span lang="zh-CN">在 Mac 上安装。</span></h2>
+        <p>v0.3.0 &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple silicon</p>
+        <a class="button download" href="https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg">
           <svg class="ico" aria-hidden="true"><use href="#i-apple"/></svg><span lang="en">Download for Mac</span><span lang="zh-CN">下载 Mac 版</span>
         </a>
       </div>
       <div>
         <h3><span lang="en">Before you install</span><span lang="zh-CN">首次安装须知</span></h3>
-        <p lang="en">This build has no Developer ID signature or Apple notarization. macOS may block the first launch. Download only from the <a href="https://github.com/yxl-lab/Relaywatch/releases/latest">GitHub release</a> and verify its <a href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg.sha256">SHA-256 checksum</a> before opening.</p>
-        <p lang="zh-CN">当前版本没有 Developer ID 签名，未经 Apple 公证。首次启动可能被 macOS 拦截。请仅从 <a href="https://github.com/yxl-lab/Relaywatch/releases/latest">GitHub 发布页</a>下载，并在打开前核对 <a href="https://github.com/yxl-lab/Relaywatch/releases/latest/download/Relaywatch-macOS-arm64.dmg.sha256">SHA-256 校验值</a>。</p>
+        <p lang="en">This build has no Developer ID signature or Apple notarization. macOS may block the first launch. Download only from the <a href="https://github.com/yxl-lab/ai-product-radar/releases/latest">GitHub release</a> and verify its <a href="https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg.sha256">SHA-256 checksum</a> before opening.</p>
+        <p lang="zh-CN">当前版本没有 Developer ID 签名，未经 Apple 公证。首次启动可能被 macOS 拦截。请仅从 <a href="https://github.com/yxl-lab/ai-product-radar/releases/latest">GitHub 发布页</a>下载，并在打开前核对 <a href="https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg.sha256">SHA-256 校验值</a>。</p>
         <ol>
-          <li><span lang="en">If upgrading, quit Relaywatch with ⌘Q first. Open the DMG and drag Relaywatch into Applications.</span><span lang="zh-CN">如需升级，先按 ⌘Q 退出旧版。打开 DMG，将 Relaywatch 拖入「应用程序」。</span></li>
+          <li><span lang="en">Quit any older version with ⌘Q. Open the DMG and drag AI Product Radar into Applications. Your library and subscriptions carry over.</span><span lang="zh-CN">升级前请按 ⌘Q 退出旧版。打开 DMG，将 AI Product Radar 拖入「应用程序」。新版将继续使用原有资料库和订阅。</span></li>
           <li><span lang="en">Open the app from Applications. If macOS cannot verify the developer, follow <a href="https://support.apple.com/en-us/102445">Apple’s guidance</a> only if you trust the source and have verified the file.</span><span lang="zh-CN">从「应用程序」打开。如系统提示无法验证开发者，请在确认来源可信且文件完整后，参考 <a href="https://support.apple.com/zh-cn/102445">Apple 官方说明</a>处理。</span></li>
         </ol>
       </div>
@@ -253,13 +295,13 @@
       <div>
         <details>
           <summary><span lang="en">Do I need an account or an API key?</span><span lang="zh-CN">需要登录或配置 API 密钥吗？</span></summary>
-          <p lang="en">Relaywatch is free and open source. Built-in sources and public social presets work without an account or key. Direct access through the optional X API requires your own Bearer Token and <a href="https://docs.x.com/x-api/getting-started/pricing">may incur charges</a>. A publisher may require a login to read the full article.</p>
-          <p lang="zh-CN">观澜免费开源，使用内置信源和公开社交预设无需登录或配置密钥。选用 X 官方 API 时需自备 Bearer Token，并可能<a href="https://docs.x.com/x-api/getting-started/pricing">产生费用</a>。个别网站可能要求登录后才能查看全文。</p>
+          <p lang="en">AI Product Radar is free and open source. Built-in sources and public social presets work without an account or key. Direct access through the optional X API requires your own Bearer Token and <a href="https://docs.x.com/x-api/getting-started/pricing">may incur charges</a>. A publisher may require a login to read the full article.</p>
+          <p lang="zh-CN">AI 产品雷达免费开源，使用内置信源和公开社交预设无需登录或配置密钥。选用 X 官方 API 时需自备 Bearer Token，并可能<a href="https://docs.x.com/x-api/getting-started/pricing">产生费用</a>。个别网站可能要求登录后才能查看全文。</p>
         </details>
         <details>
           <summary><span lang="en">Can I follow any WeChat Official Account?</span><span lang="zh-CN">能直接搜索和订阅任意微信公众号吗？</span></summary>
-          <p lang="en">Choose a preset or add an RSS or Atom feed you are authorized to use. Availability and timing depend on the feed provider. Relaywatch does not access your WeChat account or chats. To save a single public article, press ⌘N and add its link.</p>
-          <p lang="zh-CN">可订阅的公众号取决于服务商的覆盖范围。选择预设，或添加你有权使用的 RSS 或 Atom 订阅源即可自动收录，更新可能有延迟。观澜不会读取你的微信账号或聊天记录。单篇公开文章仍可用 ⌘N 添加。</p>
+          <p lang="en">Choose a preset or add an RSS or Atom feed you are authorized to use. Availability and timing depend on the feed provider. AI Product Radar does not access your WeChat account or chats. To save a single public article, press ⌘N and add its link.</p>
+          <p lang="zh-CN">可订阅的公众号取决于服务商的覆盖范围。选择预设，或添加你有权使用的 RSS 或 Atom 订阅源即可自动收录，更新可能有延迟。应用不会读取你的微信账号或聊天记录。单篇公开文章仍可用 ⌘N 添加。</p>
         </details>
         <details>
           <summary><span lang="en">Why does my subscription show zero matches?</span><span lang="zh-CN">为什么订阅显示匹配 0 条？</span></summary>
@@ -283,24 +325,24 @@
         </details>
         <details>
           <summary><span lang="en">How can I request another source?</span><span lang="zh-CN">如何建议新增产品或信源？</span></summary>
-          <p lang="en">Share the product name and its official public changelog in a <a href="https://github.com/yxl-lab/Relaywatch/issues">GitHub issue</a>. Keep private account details out of public reports.</p>
-          <p lang="zh-CN">欢迎在 <a href="https://github.com/yxl-lab/Relaywatch/issues">GitHub Issues</a> 留下产品名和官方公开更新地址，请勿附上私人账号信息。</p>
+          <p lang="en">Share the product name and its official public changelog in a <a href="https://github.com/yxl-lab/ai-product-radar/issues">GitHub issue</a>. Keep private account details out of public reports.</p>
+          <p lang="zh-CN">欢迎在 <a href="https://github.com/yxl-lab/ai-product-radar/issues">GitHub Issues</a> 留下产品名和官方公开更新地址，请勿附上私人账号信息。</p>
         </details>
       </div>
     </section>
   </main>
   <footer class="wrap">
-    <a href="#home" class="wordmark"><img src="assets/icon-small.png" alt="" width="34" height="34" loading="lazy">Relaywatch</a>
+    <a href="#home" class="wordmark"><img src="assets/icon-small.png" alt="" width="38" height="38"><span class="english-name">AI Product Radar</span><span lang="zh-CN">AI 产品雷达</span></a>
     <div>
-      <a href="https://github.com/yxl-lab/Relaywatch">GitHub</a>
-      <a href="https://github.com/yxl-lab/Relaywatch/releases"><span lang="en">Releases</span><span lang="zh-CN">版本记录</span></a>
-      <a href="https://github.com/yxl-lab/Relaywatch/issues"><span lang="en">Feedback</span><span lang="zh-CN">反馈</span></a>
+      <a href="https://github.com/yxl-lab/ai-product-radar">GitHub</a>
+      <a href="https://github.com/yxl-lab/ai-product-radar/releases"><span lang="en">Releases</span><span lang="zh-CN">版本记录</span></a>
+      <a href="https://github.com/yxl-lab/ai-product-radar/issues"><span lang="en">Feedback</span><span lang="zh-CN">反馈</span></a>
       <a href="https://github.com/yxl-lab">© yxl-lab</a>
     </div>
   </footer>
   <dialog id="zoomed">
     <button id="close" aria-label="Close preview" type="button"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <div class="scroll-image"><img width="1360" height="920" alt="Relaywatch on macOS"></div>
+    <div class="scroll-image"><img width="1360" height="920" alt="AI Product Radar on macOS"></div>
   </dialog>
 </body>
 </html>

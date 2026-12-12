@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">AI Product Radar · AI 产品雷达</title>
+  <defs>
+    <linearGradient id="coral" x1="28%" y1="0%" x2="74%" y2="100%">
+      <stop stop-color="#ffb34e"/>
+      <stop offset=".33" stop-color="#ff7725"/>
+      <stop offset=".67" stop-color="#ff4d1c"/>
+      <stop offset="1" stop-color="#fb274b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="15%" cy="0%" r="56%">
+      <stop stop-color="#fff2a6" stop-opacity=".74"/>
+      <stop offset="1" stop-color="#fff2a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunset" cx="6%" cy="92%" r="62%">
+      <stop stop-color="#ffb129" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#ffb129" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pearl" x1=".22" y1=".1" x2=".51" y2=".99" gradientUnits="objectBoundingBox">
+      <stop stop-color="#fff"/><stop offset=".55" stop-color="#fff8f1"/><stop offset=".83" stop-color="#ffd4c2"/><stop offset="1" stop-color="#fff1d9"/>
+    </linearGradient>
+    <filter id="depth" x="-.25" y="-.25" width="1.5" height="1.5">
+      <feDropShadow dx="2" dy="15" stdDeviation="14" flood-color="#a21e0b" flood-opacity=".2"/>
+    </filter>
+    <path id="tile" d="M350 20H674C926 20 1004 98 1004 350V674C1004 926 926 1004 674 1004H350C98 1004 20 926 20 674V350C20 98 98 20 350 20Z"/>
+    <path id="orbit" d="M583.4 202.8A317.3 317.3 0 1 0 821.2 440.6"/>
+  </defs>
+  <use href="#tile" fill="url(#coral)"/>
+  <use href="#tile" fill="url(#glow)"/>
+  <use href="#tile" fill="url(#sunset)" stroke="#fff4df" stroke-opacity=".4" stroke-width="6"/>
+  <g filter="url(#depth)" stroke-linecap="round" fill="none">
+    <use href="#orbit" stroke="#fff" stroke-width="94"/>
+    <use href="#orbit" stroke="url(#pearl)" stroke-width="87"/>
+    <path fill="url(#pearl)" stroke="#fff" stroke-width="4" d="M813.7 210.3 461.7 431.5A95 95 0 1 0 592.5 562.3Z"/>
+  </g>
+</svg>

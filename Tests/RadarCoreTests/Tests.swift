@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Testing) import RelayCore
+@_spi(Testing) import RadarCore
 
 @main
 struct Tests {
@@ -10,6 +10,7 @@ struct Tests {
 
     static func main() async {
         await XTests.run()
+        try! LibraryTests.run()
         await SocialTests.run()
         try! await SocialTests.persistence()
         let sources = Collector.sources
@@ -132,7 +133,7 @@ struct Tests {
         let main = read("trae", discourse).entries.first
         precondition(main?.author == "TRAE 运营")
         precondition(main?.id == read("trae-updates", discourse).entries.first?.id)
-        print("RelayCore offline checks passed.")
+        print("RadarCore offline checks passed.")
         if CommandLine.arguments.contains("--live") {
             let list = await Collector.refresh(ids: sources.map(\.id))
             precondition(list.map(\.id) == sources.map(\.id))

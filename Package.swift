@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "Relaywatch",
+    name: "AIProductRadar",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "Relaywatch", targets: ["Relaywatch"])],
+    products: [.executable(name: "AIProductRadar", targets: ["AIProductRadar"])],
     targets: [
-        .target(name: "RelayCore"),
-        .executableTarget(name: "Relaywatch", dependencies: ["RelayCore"]),
-        .executableTarget(name: "RelayCoreTests", dependencies: ["RelayCore"], path: "Tests/RelayCoreTests")
+        .target(name: "RadarCore"),
+        .executableTarget(name: "AIProductRadar", dependencies: ["RadarCore"]),
+        .executableTarget(name: "RadarCoreTests", dependencies: ["RadarCore"], path: "Tests/RadarCoreTests")
     ]
 )

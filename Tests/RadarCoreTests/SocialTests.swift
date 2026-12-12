@@ -1,5 +1,5 @@
 import Foundation
-@_spi(Testing) import RelayCore
+@_spi(Testing) import RadarCore
 
 enum SocialTests {
     static func run() async {
