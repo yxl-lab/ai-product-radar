@@ -1,10 +1,12 @@
 # [![AI Product Radar for macOS](docs/assets/banner-en.png)](https://yxl-lab.github.io/ai-product-radar/?lang=en)
 
 <p align="center">
+  <a href="https://yxl-lab.github.io/ai-product-radar/?lang=en"><strong>English website</strong></a> ·
+  <a href="https://yxl-lab.github.io/ai-product-radar/?lang=zh-CN"><strong>中文官网</strong></a>
+  <br>
   <a href="https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg"><strong>Download for Mac</strong></a> ·
-  <a href="https://yxl-lab.github.io/ai-product-radar/?lang=en">Website</a> ·
   <a href="releases/v0.3.0.md">What’s new in v0.3.0</a> ·
-  <a href="README.zh-CN.md">简体中文</a>
+  <a href="README.zh-CN.md">中文说明</a>
 </p>
 
 **AI Product Radar** brings updates from 15 AI coding and productivity tools into one macOS inbox. Compare release notes with posts from product teams on X and WeChat. Pick the changes worth testing and share a weekly brief with links to the originals.

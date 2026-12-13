@@ -1,10 +1,12 @@
 # [![AI 产品雷达 · AI Product Radar](docs/assets/banner-zh.png)](https://yxl-lab.github.io/ai-product-radar/?lang=zh-CN)
 
 <p align="center">
+  <a href="https://yxl-lab.github.io/ai-product-radar/?lang=zh-CN"><strong>中文官网</strong></a> ·
+  <a href="https://yxl-lab.github.io/ai-product-radar/?lang=en"><strong>English website</strong></a>
+  <br>
   <a href="https://github.com/yxl-lab/ai-product-radar/releases/latest/download/AI-Product-Radar-macOS-arm64.dmg"><strong>下载 Mac 版</strong></a> ·
-  <a href="https://yxl-lab.github.io/ai-product-radar/?lang=zh-CN">产品官网</a> ·
   <a href="releases/v0.3.0.md">v0.3.0 更新记录</a> ·
-  <a href="README.md">English</a>
+  <a href="README.md">English README</a>
 </p>
 
 **AI 产品雷达（AI Product Radar）** 在 Mac 上跟踪全球 15 款 AI 编程与办公产品及平台。把官方更新日志、X 帖文和公众号文章放在一起，核对新功能何时上线、向谁开放，再选出值得试用的变化，整理成附有原文链接的周报。
